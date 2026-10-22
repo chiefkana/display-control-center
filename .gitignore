@@ -4,3 +4,4 @@ prototype/display-off
 DerivedData/
 *.xcuserstate
 xcuserdata/
+*.xcodeproj/
