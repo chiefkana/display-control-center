@@ -1,0 +1,6 @@
+prototype/display-off
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
