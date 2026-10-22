@@ -36,22 +36,27 @@ func printDisplays() {
     onlineDisplays().map(describe).forEach { print($0) }
 }
 
-func disable(_ id: CGDirectDisplayID) -> CGError {
+func configure(_ id: CGDirectDisplayID, enabled: Bool) -> CGError {
     var config: CGDisplayConfigRef?
     CGBeginDisplayConfiguration(&config)
-    let result = loadConfigureDisplayEnabled()(config, id, false)
+    let result = loadConfigureDisplayEnabled()(config, id, enabled)
     guard result == .success else {
         CGCancelDisplayConfiguration(config!)
         return result
     }
-    return CGCompleteDisplayConfiguration(config, .forAppOnly)
+    return CGCompleteDisplayConfiguration(config, .forSession)
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 
+if arguments.first == "enable", arguments.count == 2, let id = UInt32(arguments[1]) {
+    print("enable \(id): \(configure(id, enabled: true).rawValue)")
+    exit(0)
+}
+
 guard arguments.first == "disable", arguments.count == 3,
       let id = UInt32(arguments[1]), let seconds = UInt32(arguments[2]) else {
-    print("usage: display-off disable <display-id> <seconds>\n")
+    print("usage: display-off disable <display-id> <seconds> | enable <display-id>\n")
     printDisplays()
     exit(0)
 }
@@ -61,7 +66,7 @@ guard activeDisplayCount() > 1 else {
     exit(1)
 }
 
-print("disable \(id): \(disable(id).rawValue)")
+print("disable \(id): \(configure(id, enabled: false).rawValue)")
 sleep(1)
 printDisplays()
 print("exiting in \(seconds)s, pid \(getpid())")
