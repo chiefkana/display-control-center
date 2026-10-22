@@ -13,7 +13,7 @@ Milestones 2–4 are refined into tasks when they start.
 | 1.4 | Use case: handle displays changed, including the Rescue; calls `DisplayList.forgetUnplugged()` on every change | 05, 06, 08 | domain | done |
 | 1.5 | Use case: restore all displays (launch and quit) | 10, 12 | domain | done |
 | 1.6 | Adapter: display catalog — CoreGraphics list, names, resolution, change events, IOKit physical connection | 01, 08, 26 | adapter | doing |
-| 1.7 | Adapter: SkyLight power switch | 02, 03, 07, 08 | adapter | doing |
+| 1.7 | Adapter: SkyLight power switch | 02, 03, 07, 08 | adapter | done |
 | 1.8 | App shell (XcodeGen project.yml): menu bar panel, display rows, toggles, Open Window, quit/signal hooks, composition root | 01, 04, 10, 12, 40 | app | todo |
 
 ### Split requirements
@@ -39,6 +39,7 @@ A REQ split across tasks is met only when every listed part is done.
   - 1.2, 1.4: the domain forgets an unplugged Disabled display and enables a reconnected one.
   - 1.6: the catalog drops a Disabled display on unplug; unplug and replug fire change events.
   - 1.7: the power switch enables the replugged display.
+  - 1.8: a replugged display rejects enable (1001) for ~4 s and no event follows, so the app re-runs `HandleDisplaysChanged` every 250 ms for up to 10 s after a failed change, stopping at success; then it shows the error and the enable button. Measure how long `complete` blocks the main actor.
 - **REQ-10**
   - 1.5: `RestoreAllDisplays` enables every display.
   - 1.8: quit, logout, shutdown and SIGTERM/SIGINT/SIGHUP hooks call it.
@@ -53,7 +54,6 @@ A REQ split across tasks is met only when every listed part is done.
 ### Pending manual checks
 
 - 1.6: `checks/1.6-catalog-adapter.md`, run by the user. 1.6 stays `doing` until it passes.
-- 1.7: `checks/1.7-power-switch.md`, run by the user. 1.7 stays `doing` until it passes.
 
 ## Milestone 2 – Safety Net
 
