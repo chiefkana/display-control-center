@@ -2,44 +2,6 @@ import DisplayKernel
 import Testing
 @testable import DisplayPower
 
-private let main = ConnectedDisplay(
-    id: DisplayID(1), name: "Built-in", kind: .main, resolution: Resolution(width: 3024, height: 1964))
-private let dell = ConnectedDisplay(
-    id: DisplayID(2), name: "Dell U2723QE", kind: .external, resolution: Resolution(width: 3840, height: 2160))
-private let lg = ConnectedDisplay(
-    id: DisplayID(3), name: "LG UltraFine", kind: .external, resolution: Resolution(width: 5120, height: 2880))
-
-private final class FakeCatalog: DisplayCatalog {
-    var displays: [ConnectedDisplay]
-
-    init(_ displays: [ConnectedDisplay]) {
-        self.displays = displays
-    }
-
-    func connectedDisplays() -> [ConnectedDisplay] { displays }
-}
-
-private final class FakeMemory: DisabledDisplayMemory {
-    var ids: Set<DisplayID>
-
-    init(disabled ids: Set<DisplayID> = []) {
-        self.ids = ids
-    }
-
-    func disabledIDs() -> Set<DisplayID> { ids }
-    func remember(_ id: DisplayID) { ids.insert(id) }
-    func forget(_ id: DisplayID) { ids.remove(id) }
-}
-
-@MainActor
-private func makeList(
-    connected: [ConnectedDisplay], disabled: Set<DisplayID> = []
-) -> (list: DisplayList, catalog: FakeCatalog, memory: FakeMemory) {
-    let catalog = FakeCatalog(connected)
-    let memory = FakeMemory(disabled: disabled)
-    return (DisplayList(catalog: catalog, memory: memory), catalog, memory)
-}
-
 @MainActor
 @Test func listsEveryConnectedDisplayWithItsDetails() {
     let setup = makeList(connected: [main, dell])

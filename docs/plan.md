@@ -9,17 +9,31 @@ Milestones 2–4 are refined into tasks when they start.
 |---|------|------|------|--------|
 | 1.1 | Scaffold Swift package: `DisplayKernel`, `DisplayPower`, test target, strict concurrency | – | infra | done |
 | 1.2 | Domain: display list — connected displays, Disabled displays kept listed, unplug forgets Disabled state | 01, 08 | domain | done |
-| 1.3 | Use case: toggle display with the Last enabled display rule | 02, 03, 04, 06 | domain | todo |
+| 1.3 | Use case: toggle display with the Last enabled display rule | 02, 03, 04, 06 | domain | done |
 | 1.4 | Use case: handle displays changed, including the Rescue; calls `DisplayList.forgetUnplugged()` on every change | 05, 06, 08 | domain | todo |
 | 1.5 | Use case: restore all displays (launch and quit) | 10, 12 | domain | todo |
 | 1.6 | Adapter: display catalog — CoreGraphics list, names, resolution, change events, IOKit physical connection | 01, 08, 26 | adapter | todo |
 | 1.7 | Adapter: SkyLight power switch | 02, 03, 07, 08 | adapter | todo |
 | 1.8 | App shell (XcodeGen project.yml): menu bar panel, display rows, toggles, Open Window, quit/signal hooks, composition root | 01, 04, 10, 12, 40 | app | todo |
 
-REQ-01 is split across tasks and is met only when all three are done:
-- 1.2: domain rules (Disabled displays stay listed, unplug removes the row) and the `forgetUnplugged()` operation; 1.4 triggers it so REQ-08 holds.
-- 1.6: the catalog reports Disabled displays that macOS no longer lists as active.
-- 1.8: UI (dimmed row, enable button, Main/External tag, resolution). The slider comes in Milestone 3.
+### Split requirements
+
+A REQ split across tasks is met only when every listed part is done.
+
+- **REQ-01**
+  - 1.2: domain rules (Disabled displays stay listed, unplug removes the row) and the `forgetUnplugged()` operation; 1.4 triggers it so REQ-08 holds.
+  - 1.6: the catalog reports Disabled displays that macOS no longer lists as active.
+  - 1.8: UI (dimmed row, enable button, Main/External tag, resolution). The slider comes in Milestone 3.
+- **REQ-02, REQ-03**
+  - 1.3: domain state and the power-switch call.
+  - 1.7: manual check that the display leaves/joins the desktop arrangement and windows move.
+- **REQ-04**
+  - 1.3: rejection and the `DisplayList.canDisable` query.
+  - 1.8: the toggle is rendered locked from `canDisable`.
+- **REQ-06**
+  - 1.3: toggling one display never changes another.
+  - 1.4: tests assert reconnect and wake never ask the power switch to disable.
+  - 1.5: tests assert launch never asks the power switch to disable.
 
 ## Milestone 2 – Safety Net
 

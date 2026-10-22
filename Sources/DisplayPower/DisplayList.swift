@@ -1,3 +1,5 @@
+import DisplayKernel
+
 @MainActor
 public final class DisplayList {
     private let catalog: DisplayCatalog
@@ -11,6 +13,17 @@ public final class DisplayList {
     public func forgetUnplugged() {
         let connectedIDs = Set(catalog.connectedDisplays().map(\.id))
         memory.disabledIDs().subtracting(connectedIDs).forEach(memory.forget)
+    }
+
+    public func canDisable(_ id: DisplayID) -> Bool {
+        disableRefusal(id) == nil
+    }
+
+    public func disableRefusal(_ id: DisplayID) -> DisableRefusal? {
+        let all = entries()
+        guard let entry = all.first(where: { $0.display.id == id }) else { return .notConnected }
+        guard entry.state == .enabled else { return .alreadyDisabled }
+        return all.filter { $0.state == .enabled }.count > 1 ? nil : .lastEnabledDisplay
     }
 
     public func entries() -> [DisplayEntry] {
