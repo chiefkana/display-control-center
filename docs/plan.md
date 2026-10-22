@@ -24,7 +24,7 @@ A REQ split across tasks is met only when every listed part is done.
   - 1.2: domain rules (Disabled displays stay listed, unplug removes the row) and the `forgetUnplugged()` operation; 1.4 triggers it so REQ-08 holds.
   - 1.6: the catalog reports Disabled displays that macOS no longer lists as active, drops any unplugged display, and persists known displays so a cold launch still lists a Disabled display.
   - 1.6: a Disabled built-in leaves the CG online list and its registry entry has no ProductAttributes, so the catalog lists it by kind with a zero identity; not while the lid is closed.
-  - 1.8: UI (dimmed row, enable button, Main/External tag, resolution). The slider comes in Milestone 3.
+  - 1.8: UI (dimmed row, enable button, Main/External tag, resolution); the name stays through Disabled. The slider comes in Milestone 3.
 - **REQ-02, REQ-03**
   - 1.3: domain state and the power-switch call.
   - 1.7: manual check that the display leaves/joins the desktop arrangement and windows move.

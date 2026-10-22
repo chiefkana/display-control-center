@@ -19,7 +19,7 @@ public struct CoreGraphicsDisplayReader {
             isActive: CGDisplayIsActive(id) != 0,
             isInMirrorSet: CGDisplayIsInMirrorSet(id) != 0,
             identity: DisplayIdentity(vendor: CGDisplayVendorNumber(id), model: CGDisplayModelNumber(id), serial: CGDisplaySerialNumber(id)),
-            name: names[id] ?? (isMain ? "Main Display" : "Display \(id)"),
+            name: names[id],
             width: CGDisplayPixelsWide(id),
             height: CGDisplayPixelsHigh(id)
         )

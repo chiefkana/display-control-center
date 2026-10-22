@@ -19,11 +19,11 @@ enum Sample {
     static let secondDellIdentity = DisplayIdentity(vendor: 4268, model: 41000, serial: 222)
     static let registryMainIdentity = DisplayIdentity(vendor: 1552, model: 1, serial: 0)
 
-    static func mainOnline(isActive: Bool = true) -> OnlineDisplaySnapshot {
-        OnlineDisplaySnapshot(id: DisplayID(1), isMain: true, isActive: isActive, isInMirrorSet: false, identity: mainIdentity, name: "Built-in Retina Display", width: 1512, height: 982)
+    static func mainOnline(isActive: Bool = true, name: String? = "Built-in Retina Display") -> OnlineDisplaySnapshot {
+        OnlineDisplaySnapshot(id: DisplayID(1), isMain: true, isActive: isActive, isInMirrorSet: false, identity: mainIdentity, name: name, width: 1512, height: 982)
     }
 
-    static func external(id: UInt32 = 4, identity: DisplayIdentity = dellIdentity, name: String = "DELL U2720Q", isActive: Bool = true, isInMirrorSet: Bool = false) -> OnlineDisplaySnapshot {
+    static func external(id: UInt32 = 4, identity: DisplayIdentity = dellIdentity, name: String? = "DELL U2720Q", isActive: Bool = true, isInMirrorSet: Bool = false) -> OnlineDisplaySnapshot {
         OnlineDisplaySnapshot(id: DisplayID(id), isMain: false, isActive: isActive, isInMirrorSet: isInMirrorSet, identity: identity, name: name, width: 2560, height: 1440)
     }
 

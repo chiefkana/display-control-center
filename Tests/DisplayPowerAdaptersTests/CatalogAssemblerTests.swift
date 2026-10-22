@@ -127,4 +127,49 @@ import Testing
         #expect(listed.map(\.id) == [DisplayID(4)])
         #expect(listed.map(\.isInArrangement) == [false])
     }
+
+    @Test func namelessSnapshotOfRememberedDisplayKeepsItsRememberedName() {
+        memory.remember(Sample.knownDell())
+
+        let listed = assembler.assemble(online: [Sample.external(name: nil)], connections: [Sample.dellConnection()])
+
+        #expect(listed.map(\.name) == ["DELL U2720Q"])
+    }
+
+    @Test func namelessSnapshotDoesNotOverwriteRememberedName() {
+        memory.remember(Sample.knownDell())
+
+        _ = assembler.assemble(online: [Sample.external(name: nil)], connections: [Sample.dellConnection()])
+
+        #expect(memory.records() == [Sample.knownDell()])
+    }
+
+    @Test func namelessNeverSeenExternalIsListedByItsID() {
+        let listed = assembler.assemble(online: [Sample.external(name: nil)], connections: [])
+
+        #expect(listed.map(\.name) == ["Display 4"])
+    }
+
+    @Test func namelessMainWithoutRecordIsListedAsMainDisplay() {
+        let listed = assembler.assemble(online: [Sample.mainOnline(name: nil)], connections: [])
+
+        #expect(listed.map(\.name) == ["Main Display"])
+    }
+
+    @Test func namelessMainTakesRememberedMainName() {
+        memory.remember(Sample.knownMain)
+
+        let listed = assembler.assemble(online: [Sample.mainOnline(name: nil)], connections: [Sample.mainConnection])
+
+        #expect(listed.map(\.name) == ["Built-in Retina Display"])
+    }
+
+    @Test func namedSnapshotUpdatesRememberedName() {
+        memory.remember(Sample.knownDell())
+
+        let listed = assembler.assemble(online: [Sample.external(name: "DELL Renamed")], connections: [Sample.dellConnection()])
+
+        #expect(listed.map(\.name) == ["DELL Renamed"])
+        #expect(memory.records().map(\.name) == ["DELL Renamed"])
+    }
 }

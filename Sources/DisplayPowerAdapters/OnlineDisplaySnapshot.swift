@@ -6,11 +6,11 @@ public struct OnlineDisplaySnapshot: Sendable, Hashable {
     public let isActive: Bool
     public let isInMirrorSet: Bool
     public let identity: DisplayIdentity
-    public let name: String
+    public let name: String?
     public let width: Int
     public let height: Int
 
-    public init(id: DisplayID, isMain: Bool, isActive: Bool, isInMirrorSet: Bool, identity: DisplayIdentity, name: String, width: Int, height: Int) {
+    public init(id: DisplayID, isMain: Bool, isActive: Bool, isInMirrorSet: Bool, identity: DisplayIdentity, name: String?, width: Int, height: Int) {
         self.id = id
         self.isMain = isMain
         self.isActive = isActive

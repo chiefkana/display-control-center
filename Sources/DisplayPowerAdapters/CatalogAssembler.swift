@@ -18,7 +18,7 @@ public struct CatalogAssembler {
         let known = KnownDisplay(
             identity: snapshot.identity,
             id: snapshot.id,
-            name: snapshot.name,
+            name: resolvedName(of: snapshot),
             kind: snapshot.isMain ? .main : .external,
             resolution: Resolution(width: snapshot.width, height: snapshot.height)
         )
@@ -30,6 +30,20 @@ public struct CatalogAssembler {
             resolution: known.resolution,
             isInArrangement: snapshot.isActive || snapshot.isInMirrorSet
         )
+    }
+
+    private func resolvedName(of snapshot: OnlineDisplaySnapshot) -> String {
+        snapshot.name ?? rememberedName(of: snapshot) ?? fallbackName(of: snapshot)
+    }
+
+    private func rememberedName(of snapshot: OnlineDisplaySnapshot) -> String? {
+        memory.records().first { record in
+            snapshot.isMain ? record.kind == .main : record.identity == snapshot.identity
+        }?.name
+    }
+
+    private func fallbackName(of snapshot: OnlineDisplaySnapshot) -> String {
+        snapshot.isMain ? "Main Display" : "Display \(snapshot.id.rawValue)"
     }
 
     private func offlineDisplay(for connection: RegistryConnection, online: [OnlineDisplaySnapshot]) -> ConnectedDisplay? {
