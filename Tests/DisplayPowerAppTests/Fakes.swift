@@ -1,0 +1,133 @@
+import DisplayKernel
+import DisplayPower
+import DisplayPowerApp
+
+let main = ConnectedDisplay(
+    id: DisplayID(1), name: "Built-in", kind: .main, resolution: Resolution(width: 3024, height: 1964),
+    isInArrangement: true)
+let dell = ConnectedDisplay(
+    id: DisplayID(2), name: "Dell U2723QE", kind: .external, resolution: Resolution(width: 3840, height: 2160),
+    isInArrangement: true)
+let lg = ConnectedDisplay(
+    id: DisplayID(3), name: "LG UltraFine", kind: .external, resolution: Resolution(width: 5120, height: 2880),
+    isInArrangement: true)
+
+extension ConnectedDisplay {
+    var outOfArrangement: ConnectedDisplay {
+        ConnectedDisplay(id: id, name: name, kind: kind, resolution: resolution, isInArrangement: false)
+    }
+}
+
+final class FakeCatalog: DisplayCatalog {
+    var displays: [ConnectedDisplay]
+
+    init(_ displays: [ConnectedDisplay]) {
+        self.displays = displays
+    }
+
+    func connectedDisplays() -> [ConnectedDisplay] { displays }
+}
+
+final class FakeMemory: DisabledDisplayMemory {
+    var ids: [DisplayID]
+
+    init(disabled ids: [DisplayID] = []) {
+        self.ids = ids
+    }
+
+    func disabledIDs() -> [DisplayID] { ids }
+
+    func remember(_ id: DisplayID) {
+        forget(id)
+        ids.append(id)
+    }
+
+    func forget(_ id: DisplayID) { ids.removeAll { $0 == id } }
+}
+
+struct SwitchFailure: Error, Equatable {}
+
+final class FakePowerSwitch: DisplayPowerSwitch {
+    var enabledIDs: [DisplayID] = []
+    var disabledIDs: [DisplayID] = []
+    var enableAttempts = 0
+    var failingEnables = 0
+    var failsDisable = false
+
+    func enable(_ id: DisplayID) throws {
+        enableAttempts += 1
+        if failingEnables > 0 {
+            failingEnables -= 1
+            throw SwitchFailure()
+        }
+        enabledIDs.append(id)
+    }
+
+    func disable(_ id: DisplayID) throws {
+        if failsDisable { throw SwitchFailure() }
+        disabledIDs.append(id)
+    }
+}
+
+@MainActor
+final class ManualScheduler: RetryScheduler {
+    private final class Item: ScheduledRetry {
+        let due: Duration
+        let work: @MainActor () -> Void
+        var isCancelled = false
+
+        init(due: Duration, work: @escaping @MainActor () -> Void) {
+            self.due = due
+            self.work = work
+        }
+
+        func cancel() { isCancelled = true }
+    }
+
+    private var now: Duration = .zero
+    private var items: [Item] = []
+    private(set) var scheduledCount = 0
+
+    var pendingCount: Int { items.filter { !$0.isCancelled }.count }
+
+    func schedule(after delay: Duration, _ work: @escaping @MainActor () -> Void) -> ScheduledRetry {
+        let item = Item(due: now + delay, work: work)
+        items.append(item)
+        scheduledCount += 1
+        return item
+    }
+
+    func advance(by elapsed: Duration) {
+        let target = now + elapsed
+        while let next = items.filter({ !$0.isCancelled && $0.due <= target }).min(by: { $0.due < $1.due }) {
+            items.removeAll { $0 === next }
+            now = next.due
+            next.work()
+        }
+        now = target
+    }
+}
+
+@MainActor
+struct Setup {
+    let catalog: FakeCatalog
+    let memory: FakeMemory
+    let powerSwitch = FakePowerSwitch()
+    let scheduler = ManualScheduler()
+    let model: DisplayPanelModel
+
+    init(connected: [ConnectedDisplay], disabled: [DisplayID] = []) {
+        catalog = FakeCatalog(connected)
+        memory = FakeMemory(disabled: disabled)
+        let list = DisplayList(catalog: catalog, memory: memory)
+        model = DisplayPanelModel(
+            list: list,
+            disable: DisableDisplay(list: list, memory: memory, powerSwitch: powerSwitch),
+            enable: EnableDisplay(memory: memory, powerSwitch: powerSwitch),
+            restoreAll: RestoreAllDisplays(list: list, memory: memory, powerSwitch: powerSwitch),
+            handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
+            scheduler: scheduler)
+    }
+
+    func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }
+}

@@ -1,0 +1,29 @@
+name: ScreenControl
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  ScreenControl:
+    path: .
+targets:
+  ScreenControl:
+    type: application
+    platform: macOS
+    sources: [App/ScreenControl]
+    dependencies:
+      - package: ScreenControl
+        product: DisplayKernel
+      - package: ScreenControl
+        product: DisplayPower
+      - package: ScreenControl
+        product: DisplayPowerAdapters
+      - package: ScreenControl
+        product: DisplayPowerApp
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.kaspi.ScreenControl
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES

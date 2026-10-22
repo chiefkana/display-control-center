@@ -1,0 +1,28 @@
+import AppKit
+import DisplayPowerApp
+import SwiftUI
+
+struct DisplayPanelView: View {
+    let model: DisplayPanelModel
+    let openWindow: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(model.rows) { row in
+                DisplayRowView(row: row, onToggle: { model.toggle(row.id) })
+            }
+            if let message = model.errorMessage {
+                Text(message).foregroundStyle(.red)
+            }
+            Divider()
+            HStack {
+                Button("Open Window", action: openWindow)
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+            }
+        }
+        .padding()
+        .frame(minWidth: 320)
+        .onAppear { model.refresh() }
+    }
+}
