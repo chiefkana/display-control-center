@@ -12,7 +12,7 @@ Milestones 2–4 are refined into tasks when they start.
 | 1.3 | Use case: toggle display with the Last enabled display rule | 02, 03, 04, 06 | domain | done |
 | 1.4 | Use case: handle displays changed, including the Rescue; calls `DisplayList.forgetUnplugged()` on every change | 05, 06, 08 | domain | done |
 | 1.5 | Use case: restore all displays (launch and quit) | 10, 12 | domain | done |
-| 1.6 | Adapter: display catalog — CoreGraphics list, names, resolution, change events, IOKit physical connection | 01, 08, 26 | adapter | todo |
+| 1.6 | Adapter: display catalog — CoreGraphics list, names, resolution, change events, IOKit physical connection | 01, 08, 26 | adapter | doing |
 | 1.7 | Adapter: SkyLight power switch | 02, 03, 07, 08 | adapter | todo |
 | 1.8 | App shell (XcodeGen project.yml): menu bar panel, display rows, toggles, Open Window, quit/signal hooks, composition root | 01, 04, 10, 12, 40 | app | todo |
 
@@ -22,7 +22,7 @@ A REQ split across tasks is met only when every listed part is done.
 
 - **REQ-01**
   - 1.2: domain rules (Disabled displays stay listed, unplug removes the row) and the `forgetUnplugged()` operation; 1.4 triggers it so REQ-08 holds.
-  - 1.6: the catalog reports Disabled displays that macOS no longer lists as active.
+  - 1.6: the catalog reports Disabled displays that macOS no longer lists as active, drops any unplugged display, and persists known displays so a cold launch still lists a Disabled display.
   - 1.8: UI (dimmed row, enable button, Main/External tag, resolution). The slider comes in Milestone 3.
 - **REQ-02, REQ-03**
   - 1.3: domain state and the power-switch call.
@@ -35,12 +35,24 @@ A REQ split across tasks is met only when every listed part is done.
   - 1.4: tests assert reconnect and wake never ask the power switch to disable.
   - 1.5: tests assert launch never asks the power switch to disable.
   - 1.8: wires the launch call, so the launch part is met only then.
+- **REQ-08**
+  - 1.2, 1.4: the domain forgets an unplugged Disabled display and enables a reconnected one.
+  - 1.6: the catalog drops a Disabled display on unplug; unplug and replug fire change events.
+  - 1.7: the power switch enables the replugged display.
 - **REQ-10**
   - 1.5: `RestoreAllDisplays` enables every display.
   - 1.8: quit, logout, shutdown and SIGTERM/SIGINT/SIGHUP hooks call it.
 - **REQ-12**
   - 1.5: `RestoreAllDisplays` enables a display still off after a crash, even with empty memory.
+  - 1.6: persisted known displays give a display left Disabled an id to enable after a crash.
   - 1.8: the composition root calls it on launch.
+- **REQ-26**
+  - 1.6: the catalog refreshes on CG, IOKit and wake events only, no timers.
+  - Milestone 3: brightness adds no polling.
+
+### Pending manual checks
+
+- 1.6: `checks/1.6-catalog-adapter.md`, run by the user. 1.6 stays `doing` until it passes.
 
 ## Milestone 2 – Safety Net
 

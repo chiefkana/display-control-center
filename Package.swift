@@ -7,11 +7,15 @@ let package = Package(
     products: [
         .library(name: "DisplayKernel", targets: ["DisplayKernel"]),
         .library(name: "DisplayPower", targets: ["DisplayPower"]),
+        .library(name: "DisplayPowerAdapters", targets: ["DisplayPowerAdapters"]),
     ],
     targets: [
         .target(name: "DisplayKernel"),
         .target(name: "DisplayPower", dependencies: ["DisplayKernel"]),
         .testTarget(name: "DisplayPowerTests", dependencies: ["DisplayPower", "DisplayKernel"]),
+        .target(name: "DisplayPowerAdapters", dependencies: ["DisplayPower", "DisplayKernel"]),
+        .testTarget(name: "DisplayPowerAdaptersTests", dependencies: ["DisplayPowerAdapters", "DisplayPower", "DisplayKernel"]),
+        .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
     ],
     swiftLanguageModes: [.v6]
 )
