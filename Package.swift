@@ -16,6 +16,7 @@ let package = Package(
         .target(name: "DisplayPowerAdapters", dependencies: ["DisplayPower", "DisplayKernel"]),
         .testTarget(name: "DisplayPowerAdaptersTests", dependencies: ["DisplayPowerAdapters", "DisplayPower", "DisplayKernel"]),
         .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
+        .executableTarget(name: "PowerSwitchCheck", dependencies: ["DisplayPowerAdapters", "DisplayKernel"], path: "checks/power-switch"),
     ],
     swiftLanguageModes: [.v6]
 )
