@@ -51,6 +51,15 @@ import Testing
         #expect(listed.count == 2)
     }
 
+    @Test func disabledMainIsListedThroughAZeroIdentityMainConnection() {
+        memory.remember(Sample.knownMain)
+        let zeroIdentity = DisplayIdentity(vendor: 0, model: 0, serial: 0)
+
+        let listed = assembler.assemble(online: [], connections: [RegistryConnection(isMain: true, identity: zeroIdentity)])
+
+        #expect(listed == [ConnectedDisplay(id: DisplayID(1), name: "Built-in Retina Display", kind: .main, resolution: Resolution(width: 1512, height: 982), isInArrangement: false)])
+    }
+
     @Test func unpluggedDisplayWithKnownRecordIsNotListed() {
         memory.remember(Sample.knownDell())
 

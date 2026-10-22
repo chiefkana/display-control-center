@@ -20,7 +20,8 @@ final class AppComposition {
             list: list,
             disable: DisableDisplay(list: list, memory: memory, powerSwitch: powerSwitch),
             enable: EnableDisplay(memory: memory, powerSwitch: powerSwitch),
-            restoreAll: RestoreAllDisplays(list: list, memory: memory, powerSwitch: powerSwitch),
+            restoreAll: RestoreAllDisplays(
+                list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: KnownDisplayRecordIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
             scheduler: TaskRetryScheduler())
         self.model = model

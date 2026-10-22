@@ -7,13 +7,16 @@ private struct Setup {
     let catalog: FakeCatalog
     let memory: FakeMemory
     let powerSwitch = FakePowerSwitch()
+    let known: FakeKnownDisplayIDs
     let restore: RestoreAllDisplays
 
-    init(connected: [ConnectedDisplay], disabled: [DisplayID] = []) {
+    init(connected: [ConnectedDisplay], disabled: [DisplayID] = [], known: [DisplayID] = []) {
         catalog = FakeCatalog(connected)
         memory = FakeMemory(disabled: disabled)
+        self.known = FakeKnownDisplayIDs(known)
         restore = RestoreAllDisplays(
-            list: DisplayList(catalog: catalog, memory: memory), memory: memory, powerSwitch: powerSwitch)
+            list: DisplayList(catalog: catalog, memory: memory), memory: memory, powerSwitch: powerSwitch,
+            knownDisplayIDs: self.known)
     }
 }
 
@@ -108,4 +111,61 @@ private struct Setup {
 
     #expect(setup.powerSwitch.enabledIDs == [dell.id])
     #expect(setup.memory.disabledIDs().isEmpty)
+}
+
+@MainActor
+@Test func restoreEnablesAKnownDisplayTheCatalogOmitsEntirely() throws {
+    let setup = Setup(connected: [dell], known: [main.id, dell.id])
+
+    try setup.restore()
+
+    #expect(setup.powerSwitch.enabledIDs == [main.id])
+}
+
+@MainActor
+@Test func restoreDoesNotEnableKnownDisplaysListedInTheArrangement() throws {
+    let setup = Setup(connected: [main, dell, lg], known: [main.id, dell.id, lg.id])
+
+    try setup.restore()
+
+    #expect(setup.powerSwitch.enabledIDs.isEmpty)
+}
+
+@MainActor
+@Test func restoreEnablesADisabledDisplayOnceEvenWhenItIsAlsoKnown() throws {
+    let setup = Setup(connected: [main.outOfArrangement], disabled: [main.id], known: [main.id])
+
+    try setup.restore()
+
+    #expect(setup.powerSwitch.enabledIDs == [main.id])
+}
+
+@MainActor
+@Test func failureToEnableAKnownDisplayDoesNotThrowAndTheOthersAreStillEnabled() throws {
+    let setup = Setup(connected: [dell], known: [main.id, lg.id])
+    setup.powerSwitch.failingIDs = [main.id]
+
+    try setup.restore()
+
+    #expect(setup.powerSwitch.enabledIDs == [lg.id])
+}
+
+@MainActor
+@Test func knownDisplayFailuresDoNotHideAFailureOfAListedDisabledDisplay() {
+    let setup = Setup(
+        connected: [dell.outOfArrangement], disabled: [dell.id], known: [main.id, lg.id])
+    setup.powerSwitch.failingIDs = [main.id, dell.id]
+
+    #expect(throws: SwitchFailure.self) { try setup.restore() }
+
+    #expect(setup.powerSwitch.enabledIDs == [lg.id])
+}
+
+@MainActor
+@Test func restoreWithKnownDisplaysNeverDisablesAnyDisplay() throws {
+    let setup = Setup(connected: [dell], known: [main.id, dell.id, lg.id])
+
+    try setup.restore()
+
+    #expect(setup.powerSwitch.disabledIDs.isEmpty)
 }

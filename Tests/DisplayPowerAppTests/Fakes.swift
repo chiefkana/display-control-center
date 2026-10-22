@@ -124,10 +124,15 @@ struct Setup {
             list: list,
             disable: DisableDisplay(list: list, memory: memory, powerSwitch: powerSwitch),
             enable: EnableDisplay(memory: memory, powerSwitch: powerSwitch),
-            restoreAll: RestoreAllDisplays(list: list, memory: memory, powerSwitch: powerSwitch),
+            restoreAll: RestoreAllDisplays(
+                list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: FakeKnownDisplayIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
             scheduler: scheduler)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }
+}
+
+final class FakeKnownDisplayIDs: KnownDisplayIDs {
+    func knownIDs() -> [DisplayID] { [] }
 }

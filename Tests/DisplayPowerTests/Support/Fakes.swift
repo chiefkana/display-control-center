@@ -44,6 +44,16 @@ final class FakeMemory: DisabledDisplayMemory {
     func forget(_ id: DisplayID) { ids.removeAll { $0 == id } }
 }
 
+final class FakeKnownDisplayIDs: KnownDisplayIDs {
+    var ids: [DisplayID]
+
+    init(_ ids: [DisplayID] = []) {
+        self.ids = ids
+    }
+
+    func knownIDs() -> [DisplayID] { ids }
+}
+
 struct SwitchFailure: Error, Equatable {}
 
 final class FakePowerSwitch: DisplayPowerSwitch {

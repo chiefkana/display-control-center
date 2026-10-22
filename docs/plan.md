@@ -23,6 +23,7 @@ A REQ split across tasks is met only when every listed part is done.
 - **REQ-01**
   - 1.2: domain rules (Disabled displays stay listed, unplug removes the row) and the `forgetUnplugged()` operation; 1.4 triggers it so REQ-08 holds.
   - 1.6: the catalog reports Disabled displays that macOS no longer lists as active, drops any unplugged display, and persists known displays so a cold launch still lists a Disabled display.
+  - 1.6: a Disabled built-in leaves the CG online list and its registry entry has no ProductAttributes, so the catalog lists it by kind with a zero identity; not while the lid is closed.
   - 1.8: UI (dimmed row, enable button, Main/External tag, resolution). The slider comes in Milestone 3.
 - **REQ-02, REQ-03**
   - 1.3: domain state and the power-switch call.
@@ -43,11 +44,11 @@ A REQ split across tasks is met only when every listed part is done.
   - 1.8: during sleep the catalog reports every display out of the arrangement, so the app ignores display changes between `willSleep` and `didWake`.
   - 1.8: CG reconfiguration callbacks only arrive under `NSApplication.run()`, not a bare `RunLoop`.
 - **REQ-10**
-  - 1.5: `RestoreAllDisplays` enables every display.
-  - 1.8: quit, logout, shutdown and SIGTERM/SIGINT/SIGHUP hooks call it.
+  - 1.5: `RestoreAllDisplays` enables every display, including every known id the catalog does not list, ignoring failures for those.
+  - 1.8: quit, logout, shutdown and SIGTERM/SIGINT/SIGHUP hooks call it; the composition root wires `KnownDisplayRecordIDs`.
 - **REQ-12**
   - 1.5: `RestoreAllDisplays` enables a display still off after a crash, even with empty memory.
-  - 1.6: persisted known displays give a display left Disabled an id to enable after a crash.
+  - 1.6: persisted known displays give a display left Disabled an id to enable after a crash, even when the catalog omits it.
   - 1.8: the composition root calls it on launch.
 - **REQ-26**
   - 1.6: the catalog refreshes on CG, IOKit and wake events only; after an IOKit or wake event it re-reads the registry every 250 ms for at most 10 s while it settles, then no timer runs.
