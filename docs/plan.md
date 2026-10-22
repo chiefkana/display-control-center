@@ -14,7 +14,7 @@ Milestones 2–4 are refined into tasks when they start.
 | 1.5 | Use case: restore all displays (launch and quit) | 10, 12 | domain | done |
 | 1.6 | Adapter: display catalog — CoreGraphics list, names, resolution, change events, IOKit physical connection | 01, 08, 26 | adapter | done |
 | 1.7 | Adapter: SkyLight power switch | 02, 03, 07, 08 | adapter | done |
-| 1.8 | App shell (XcodeGen project.yml): menu bar panel, display rows, toggles, Open Window, quit/signal hooks, composition root | 01, 04, 10, 12, 40 | app | todo |
+| 1.8 | App shell (XcodeGen project.yml): menu bar panel, display rows, toggles, Open Window, quit/signal hooks, composition root | 01, 04, 10, 12, 40 | app | done |
 
 ### Split requirements
 
