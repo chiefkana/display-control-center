@@ -12,7 +12,7 @@ public final class DisplayList {
 
     public func forgetUnplugged() {
         let connectedIDs = Set(catalog.connectedDisplays().map(\.id))
-        memory.disabledIDs().subtracting(connectedIDs).forEach(memory.forget)
+        Set(memory.disabledIDs()).subtracting(connectedIDs).forEach(memory.forget)
     }
 
     public func canDisable(_ id: DisplayID) -> Bool {
@@ -28,7 +28,7 @@ public final class DisplayList {
 
     public func entries() -> [DisplayEntry] {
         let connected = catalog.connectedDisplays()
-        let disabledIDs = memory.disabledIDs()
+        let disabledIDs = Set(memory.disabledIDs())
         return connected.map { display in
             DisplayEntry(display: display, state: disabledIDs.contains(display.id) ? .disabled : .enabled)
         }

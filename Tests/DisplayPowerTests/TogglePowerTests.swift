@@ -10,7 +10,7 @@ private struct Setup {
     let disable: DisableDisplay
     let enable: EnableDisplay
 
-    init(connected: [ConnectedDisplay], disabled: Set<DisplayID> = []) {
+    init(connected: [ConnectedDisplay], disabled: [DisplayID] = []) {
         let made = makeList(connected: connected, disabled: disabled)
         list = made.list
         memory = made.memory
@@ -129,7 +129,7 @@ private struct Setup {
 @MainActor
 @Test func disableFailureSurfacesTheErrorAndLeavesDisabledMemoryUnchanged() {
     let setup = Setup(connected: [main, dell])
-    setup.powerSwitch.failure = SwitchFailure()
+    setup.powerSwitch.failingIDs = [dell.id]
 
     #expect(throws: SwitchFailure.self) { try setup.disable(dell.id) }
 
@@ -140,7 +140,7 @@ private struct Setup {
 @MainActor
 @Test func enableFailureSurfacesTheErrorAndLeavesDisabledMemoryUnchanged() {
     let setup = Setup(connected: [main, dell], disabled: [dell.id])
-    setup.powerSwitch.failure = SwitchFailure()
+    setup.powerSwitch.failingIDs = [dell.id]
 
     #expect(throws: SwitchFailure.self) { try setup.enable(dell.id) }
 

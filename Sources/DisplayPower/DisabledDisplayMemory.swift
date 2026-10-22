@@ -1,7 +1,7 @@
 import DisplayKernel
 
 public protocol DisabledDisplayMemory {
-    func disabledIDs() -> Set<DisplayID>
+    func disabledIDs() -> [DisplayID]
     func remember(_ id: DisplayID)
     func forget(_ id: DisplayID)
 }
