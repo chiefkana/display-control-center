@@ -48,7 +48,7 @@ A REQ split across tasks is met only when every listed part is done.
   - 1.6: persisted known displays give a display left Disabled an id to enable after a crash.
   - 1.8: the composition root calls it on launch.
 - **REQ-26**
-  - 1.6: the catalog refreshes on CG, IOKit and wake events only, no timers.
+  - 1.6: the catalog refreshes on CG, IOKit and wake events only; after an IOKit or wake event it re-reads the registry every 250 ms for at most 10 s while it settles, then no timer runs.
   - Milestone 3: brightness adds no polling.
 
 ### Pending manual checks

@@ -1,10 +1,12 @@
 @MainActor
 final class DisplayChangeRelay {
     private let handler: @MainActor () -> Void
+    private let settleWatch: RegistrySettleWatch
     private var isActive = true
 
-    init(handler: @escaping @MainActor () -> Void) {
+    init(handler: @escaping @MainActor () -> Void, settleWatch: RegistrySettleWatch) {
         self.handler = handler
+        self.settleWatch = settleWatch
     }
 
     nonisolated func notify() {
@@ -13,7 +15,16 @@ final class DisplayChangeRelay {
         }
     }
 
+    nonisolated func notifyAndSettle() {
+        Task { @MainActor in
+            guard isActive else { return }
+            handler()
+            settleWatch.trigger()
+        }
+    }
+
     func deactivate() {
         isActive = false
+        settleWatch.cancel()
     }
 }

@@ -16,13 +16,13 @@ public final class DisplayChangeEvents {
 
     public func start() {
         guard context == nil else { return }
-        let relay = DisplayChangeRelay(handler: handler)
+        let relay = DisplayChangeRelay(handler: handler, settleWatch: makeSettleWatch())
         let context = Unmanaged.passRetained(relay).toOpaque()
         self.context = context
         CGDisplayRegisterReconfigurationCallback(Self.reconfigured, context)
         watchServices(context: context)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [relay] _ in
-            relay.notify()
+            relay.notifyAndSettle()
         }
     }
 
@@ -38,6 +38,10 @@ public final class DisplayChangeEvents {
         wakeObserver = nil
         Unmanaged<DisplayChangeRelay>.fromOpaque(context).release()
         self.context = nil
+    }
+
+    private func makeSettleWatch() -> RegistrySettleWatch {
+        RegistrySettleWatch(readConnections: { IORegistryConnectionReader().connections() }, scheduler: MainActorSettleScheduler(), handler: handler)
     }
 
     private func watchServices(context: UnsafeMutableRawPointer) {
@@ -67,6 +71,6 @@ public final class DisplayChangeEvents {
     private static let serviceChanged: IOServiceMatchingCallback = { context, iterator in
         drain(iterator)
         guard let context else { return }
-        Unmanaged<DisplayChangeRelay>.fromOpaque(context).takeUnretainedValue().notify()
+        Unmanaged<DisplayChangeRelay>.fromOpaque(context).takeUnretainedValue().notifyAndSettle()
     }
 }
