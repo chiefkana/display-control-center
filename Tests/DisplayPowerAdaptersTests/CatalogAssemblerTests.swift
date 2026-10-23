@@ -164,6 +164,22 @@ import Testing
         #expect(listed.map(\.name) == ["Built-in Retina Display"])
     }
 
+    @Test func placeholderAppearingAfterUnplugLeavesOnlyDisabledMainListed() {
+        memory.remember(Sample.knownMain)
+
+        let listed = assembler.assemble(online: [Sample.placeholder()], connections: [Sample.zeroIdentityMainConnection])
+
+        #expect(listed == [ConnectedDisplay(id: DisplayID(1), name: "Built-in Retina Display", kind: .main, resolution: Resolution(width: 1512, height: 982), isInArrangement: false)])
+    }
+
+    @Test func placeholderIsNeverRemembered() {
+        memory.remember(Sample.knownMain)
+
+        _ = assembler.assemble(online: [Sample.placeholder()], connections: [Sample.zeroIdentityMainConnection])
+
+        #expect(memory.records() == [Sample.knownMain])
+    }
+
     @Test func namedSnapshotUpdatesRememberedName() {
         memory.remember(Sample.knownDell())
 

@@ -2,6 +2,8 @@ import DisplayKernel
 import DisplayPower
 
 public struct CatalogAssembler {
+    private static let virtualPlaceholderIdentity = DisplayIdentity(vendor: 0x756E6B6E, model: 0x76697274, serial: 0)
+
     private let memory: KnownDisplayMemory
 
     public init(memory: KnownDisplayMemory) {
@@ -9,8 +11,9 @@ public struct CatalogAssembler {
     }
 
     public func assemble(online: [OnlineDisplaySnapshot], connections: [RegistryConnection]) -> [ConnectedDisplay] {
-        let onlineListed = online.map(remembered)
-        let offlineListed = connections.compactMap { offlineDisplay(for: $0, online: online) }
+        let realOnline = online.filter { $0.identity != Self.virtualPlaceholderIdentity }
+        let onlineListed = realOnline.map(remembered)
+        let offlineListed = connections.compactMap { offlineDisplay(for: $0, online: realOnline) }
         return onlineListed + offlineListed
     }
 

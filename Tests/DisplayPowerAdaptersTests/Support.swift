@@ -27,6 +27,14 @@ enum Sample {
         OnlineDisplaySnapshot(id: DisplayID(id), isMain: false, isActive: isActive, isInMirrorSet: isInMirrorSet, identity: identity, name: name, width: 2560, height: 1440)
     }
 
+    static let placeholderIdentity = DisplayIdentity(vendor: 0x756E6B6E, model: 0x76697274, serial: 0)
+
+    static func placeholder(id: UInt32 = 7) -> OnlineDisplaySnapshot {
+        OnlineDisplaySnapshot(id: DisplayID(id), isMain: false, isActive: true, isInMirrorSet: false, identity: placeholderIdentity, name: nil, width: 1920, height: 1080)
+    }
+
+    static let zeroIdentityMainConnection = RegistryConnection(isMain: true, identity: DisplayIdentity(vendor: 0, model: 0, serial: 0))
+
     static let mainConnection = RegistryConnection(isMain: true, identity: registryMainIdentity)
 
     static func dellConnection(identity: DisplayIdentity = dellIdentity) -> RegistryConnection {
