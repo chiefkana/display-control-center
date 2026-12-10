@@ -9,9 +9,15 @@ struct DisplayPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(model.rows) { row in
-                DisplayRowView(row: row, onToggle: { model.toggle(row.id) })
+                DisplayRowView(
+                    row: row,
+                    onToggle: { model.toggle(row.id) },
+                    onBrightness: { model.setBrightness($0, for: row.id) })
             }
             if let message = model.errorMessage {
+                Text(message).foregroundStyle(.red)
+            }
+            if let message = model.brightnessMessage {
                 Text(message).foregroundStyle(.red)
             }
             if let message = model.watchdogMessage {

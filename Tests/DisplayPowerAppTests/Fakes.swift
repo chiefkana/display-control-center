@@ -1,3 +1,4 @@
+import Brightness
 import DisplayKernel
 import DisplayPower
 import DisplayPowerApp
@@ -159,6 +160,7 @@ struct Setup {
     let scheduler = ManualScheduler()
     let launchAtLogin = FakeLaunchAtLogin()
     let log = EventLog()
+    let brightness = FakePanelBrightness()
     let watchdogRegistration: FakeWatchdogRegistration
     let model: DisplayPanelModel
 
@@ -177,7 +179,8 @@ struct Setup {
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
             scheduler: scheduler,
             launchAtLogin: launchAtLogin,
-            watchdogRegistration: watchdogRegistration)
+            watchdogRegistration: watchdogRegistration,
+            brightness: brightness)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }
@@ -185,4 +188,84 @@ struct Setup {
 
 final class FakeKnownDisplayIDs: KnownDisplayIDs {
     func knownIDs() -> [DisplayID] { [] }
+}
+
+struct BrightnessFailure: LocalizedError {
+    var errorDescription: String? { "Brightness command failed" }
+}
+
+struct ReapplyFailure: LocalizedError {
+    var errorDescription: String? { "Dimming could not be reapplied" }
+}
+
+@MainActor
+final class FakePanelBrightness: PanelBrightness {
+    struct Drag: Equatable {
+        let level: BrightnessLevel
+        let id: DisplayID
+    }
+
+    var onFailure: (@MainActor (DisplayID, Error) -> Void)?
+    var readings: [DisplayID: BrightnessReading] = [:]
+    var reapplyFailure: Error?
+    var log: EventLog?
+    var afterProbe: (@MainActor () -> Void)?
+    private(set) var drags: [Drag] = []
+    private(set) var reapplyCount = 0
+    private(set) var probeCalls: [[DisplayID]] = []
+    private(set) var activeProbes = 0
+    private(set) var peakActiveProbes = 0
+    private var isHolding = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func holdProbes() { isHolding = true }
+
+    func releaseProbes() {
+        isHolding = false
+        let released = waiting
+        waiting = []
+        released.forEach { $0.resume() }
+    }
+
+    func fail(_ id: DisplayID, with error: Error) { onFailure?(id, error) }
+
+    func reading(for id: DisplayID) -> BrightnessReading {
+        readings[id] ?? BrightnessReading(level: .full, mode: .hardware)
+    }
+
+    func drag(to level: BrightnessLevel, on id: DisplayID) {
+        drags.append(Drag(level: level, id: id))
+    }
+
+    func reapplyDimming() throws {
+        reapplyCount += 1
+        log?.record("reapply")
+        if let reapplyFailure { throw reapplyFailure }
+    }
+
+    func probe(_ ids: [DisplayID]) async {
+        probeCalls.append(ids)
+        activeProbes += 1
+        peakActiveProbes = max(peakActiveProbes, activeProbes)
+        if isHolding {
+            await withCheckedContinuation { waiting.append($0) }
+        }
+        afterProbe?()
+        activeProbes -= 1
+    }
+}
+
+@MainActor
+func waitUntil(timeout: Duration = .seconds(2), _ condition: @MainActor () -> Bool) async -> Bool {
+    let clock = ContinuousClock()
+    let deadline = clock.now + timeout
+    while !condition() {
+        guard clock.now < deadline else { return false }
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+    return true
+}
+
+func pause(_ duration: Duration) async {
+    try? await Task.sleep(for: duration)
 }

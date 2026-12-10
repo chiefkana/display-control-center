@@ -89,8 +89,8 @@ A REQ split across tasks is met only when every listed part is done.
 | 3.3 | Adapter: Main display Hardware brightness through DisplayServices | 20 | adapter | done |
 | 3.4 | Adapter: External display Hardware brightness over DDC (IOAVService, VCP 0x10), capability detection, off the main actor | 21 | adapter | done |
 | 3.5 | Adapter: gamma Software dimmer, UserDefaults dimming memory, routing `HardwareBrightness` to the Main display adapter first, then the DDC adapter | 22, 23, 24 | adapter | done |
-| 3.6 | App model and views: slider per row (level, Software dimming marker, locked on Disabled displays), throttled drag, reapply dimming after enable, wake, display change and launch, DDC probe on launch, wake and display change, brightness errors in the panel | 20–25 | app | todo |
-| 3.7 | Composition root: DisplayServices, DDC, gamma, routed brightness, dimming memory keyed by display identity, schedulers, probe and failure wiring; end-to-end manual check and idle check | 20–26 | app | todo |
+| 3.6 | App model and views: slider per row (level, Software dimming marker, locked on Disabled displays), throttled drag, reapply dimming after enable, wake, display change and launch, DDC probe on launch, wake and display change, brightness errors in the panel | 20–25 | app | done |
+| 3.7 | Composition root: DisplayServices, DDC, gamma, routed brightness, dimming memory keyed by display identity, schedulers, probe and failure wiring; when the DDC probe finds an External display controllable, clear its leftover gamma dimming (reapply ran before the probe finished); end-to-end manual check and idle check | 20–26 | app | todo |
 
 ### Split requirements
 
