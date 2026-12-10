@@ -61,20 +61,22 @@ A REQ split across tasks is met only when every listed part is done.
 | 2.1 | Domain `SafetyNet`: `Watchdog` (restore on app exit, restore after 10 s without heartbeat, start with app running or not) and `Heartbeat` (send every 2 s) | 13, 14, 15, 16 | domain | done |
 | 2.2 | Adapter: crash signal hook that enables every known display, then re-raises | 11 | adapter | done |
 | 2.3 | Launch at login: port in `DisplayPowerApp`, panel toggle, SMAppService adapter | 41 | app | done |
-| 2.4 | Watchdog helper: XPC heartbeat channel, process exit watch, suspending-clock scheduler, helper executable, LaunchAgent plist, registration, shared known-display defaults | 13, 14, 15, 16, 17 | adapter | todo |
-| 2.5 | Compose in the app: start heartbeat, register helper, install crash hook; manual check script | 10–17, 41 | app | todo |
+| 2.4 | Safety net adapters: suspending-clock `WorkScheduler`, process exit watch, XPC heartbeat channel (client + listener), running-app lookup, known displays read from the app's defaults domain | 13, 14, 16 | adapter | todo |
+| 2.5 | Watchdog helper executable: composition of `Watchdog` with the 2.4 adapters, LaunchAgent plist, `project.yml` target embedded in the app, SMAppService registration, no launch API | 13–17 | app | todo |
+| 2.6 | Compose in the app: start `Heartbeat`, register helper, install `CrashHook`; manual check script | 10–17, 41 | app | todo |
 
 ### Split requirements
 
 - **REQ-13, REQ-14, REQ-16**
   - 2.1: the policy: exit restores at once, silence for 10 s restores, start restores when the app is not running and watches when it is.
   - 2.4: process exit and XPC adapters; the silence timer runs on the suspending clock so sleep never counts as silence (REQ-07).
-  - 2.5: manual check: SIGKILL, SIGSTOP freeze, `kill` the helper.
+  - 2.5: the helper wires them; a new XPC connection starts an exit watch on its pid.
+  - 2.6: manual check: SIGKILL, SIGSTOP freeze, `kill` the helper.
 - **REQ-15**
   - 2.1: the policy has no launch port.
-  - 2.4: the helper imports no launch API.
+  - 2.5: the helper imports no launch API.
 - **REQ-17**
-  - 2.4: displays are disabled `forSession`, and the helper restores on login when the app is not running.
+  - 2.5: displays are disabled `forSession`, and the helper restores on login when the app is not running.
 - **REQ-26**
   - The 2 s heartbeat is the one allowed timer; it is required by REQ-14.
 
