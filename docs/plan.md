@@ -56,7 +56,27 @@ A REQ split across tasks is met only when every listed part is done.
 
 ## Milestone 2 – Safety Net
 
-Watchdog helper over XPC, crash signals, launch at login. REQs 11, 13, 14, 15, 16, 17, 41.
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 2.1 | Domain `SafetyNet`: `Watchdog` (restore on app exit, restore after 10 s without heartbeat, start with app running or not) and `Heartbeat` (send every 2 s) | 13, 14, 15, 16 | domain | todo |
+| 2.2 | Adapter: crash signal hook that enables every known display, then re-raises | 11 | adapter | todo |
+| 2.3 | Launch at login: port in `DisplayPowerApp`, panel toggle, SMAppService adapter | 41 | app | todo |
+| 2.4 | Watchdog helper: XPC heartbeat channel, process exit watch, suspending-clock scheduler, helper executable, LaunchAgent plist, registration, shared known-display defaults | 13, 14, 15, 16, 17 | adapter | todo |
+| 2.5 | Compose in the app: start heartbeat, register helper, install crash hook; manual check script | 10–17, 41 | app | todo |
+
+### Split requirements
+
+- **REQ-13, REQ-14, REQ-16**
+  - 2.1: the policy: exit restores at once, silence for 10 s restores, start restores when the app is not running and watches when it is.
+  - 2.4: process exit and XPC adapters; the silence timer runs on the suspending clock so sleep never counts as silence (REQ-07).
+  - 2.5: manual check: SIGKILL, SIGSTOP freeze, `kill` the helper.
+- **REQ-15**
+  - 2.1: the policy has no launch port.
+  - 2.4: the helper imports no launch API.
+- **REQ-17**
+  - 2.4: displays are disabled `forSession`, and the helper restores on login when the app is not running.
+- **REQ-26**
+  - The 2 s heartbeat is the one allowed timer; it is required by REQ-14.
 
 ## Milestone 3 – Brightness
 
