@@ -18,6 +18,12 @@ targets:
             subpath: Contents/Library/LaunchAgents
     dependencies:
       - package: ScreenControl
+        product: Brightness
+      - package: ScreenControl
+        product: BrightnessAdapters
+      - package: ScreenControl
+        product: BrightnessPanel
+      - package: ScreenControl
         product: DisplayKernel
       - package: ScreenControl
         product: DisplayPower
