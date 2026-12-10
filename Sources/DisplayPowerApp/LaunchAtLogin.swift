@@ -1,0 +1,5 @@
+@MainActor
+public protocol LaunchAtLogin {
+    var isEnabled: Bool { get }
+    func setEnabled(_ enabled: Bool) throws
+}

@@ -15,6 +15,10 @@ struct DisplayPanelView: View {
                 Text(message).foregroundStyle(.red)
             }
             Divider()
+            Toggle(
+                "Launch at login",
+                isOn: Binding(get: { model.isLaunchAtLoginEnabled }, set: { model.setLaunchAtLogin($0) }))
+            .id(model.launchAtLoginRevision)
             HStack {
                 Button("Open Window", action: openWindow)
                 Spacer()

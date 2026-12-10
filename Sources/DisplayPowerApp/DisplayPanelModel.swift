@@ -11,7 +11,10 @@ public final class DisplayPanelModel {
 
     public private(set) var rows: [DisplayRow] = []
     public private(set) var errorMessage: String?
+    public private(set) var isLaunchAtLoginEnabled = false
+    public private(set) var launchAtLoginRevision = 0
 
+    @ObservationIgnored private let launchAtLogin: LaunchAtLogin
     @ObservationIgnored private let list: DisplayList
     @ObservationIgnored private let disable: DisableDisplay
     @ObservationIgnored private let enable: EnableDisplay
@@ -23,8 +26,9 @@ public final class DisplayPanelModel {
 
     public init(
         list: DisplayList, disable: DisableDisplay, enable: EnableDisplay, restoreAll: RestoreAllDisplays,
-        handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler
+        handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler, launchAtLogin: LaunchAtLogin
     ) {
+        self.launchAtLogin = launchAtLogin
         self.list = list
         self.disable = disable
         self.enable = enable
@@ -35,6 +39,13 @@ public final class DisplayPanelModel {
 
     public func refresh() {
         rows = list.entries().map(makeRow)
+        isLaunchAtLoginEnabled = launchAtLogin.isEnabled
+    }
+
+    public func setLaunchAtLogin(_ enabled: Bool) {
+        show(error: caughtError { try launchAtLogin.setEnabled(enabled) })
+        isLaunchAtLoginEnabled = launchAtLogin.isEnabled
+        launchAtLoginRevision += 1
     }
 
     public func launch() {

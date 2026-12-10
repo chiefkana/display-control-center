@@ -60,7 +60,7 @@ A REQ split across tasks is met only when every listed part is done.
 |---|------|------|------|--------|
 | 2.1 | Domain `SafetyNet`: `Watchdog` (restore on app exit, restore after 10 s without heartbeat, start with app running or not) and `Heartbeat` (send every 2 s) | 13, 14, 15, 16 | domain | done |
 | 2.2 | Adapter: crash signal hook that enables every known display, then re-raises | 11 | adapter | done |
-| 2.3 | Launch at login: port in `DisplayPowerApp`, panel toggle, SMAppService adapter | 41 | app | todo |
+| 2.3 | Launch at login: port in `DisplayPowerApp`, panel toggle, SMAppService adapter | 41 | app | done |
 | 2.4 | Watchdog helper: XPC heartbeat channel, process exit watch, suspending-clock scheduler, helper executable, LaunchAgent plist, registration, shared known-display defaults | 13, 14, 15, 16, 17 | adapter | todo |
 | 2.5 | Compose in the app: start heartbeat, register helper, install crash hook; manual check script | 10–17, 41 | app | todo |
 

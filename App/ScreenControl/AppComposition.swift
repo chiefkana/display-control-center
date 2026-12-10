@@ -23,7 +23,8 @@ final class AppComposition {
             restoreAll: RestoreAllDisplays(
                 list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: KnownDisplayRecordIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
-            scheduler: TaskRetryScheduler())
+            scheduler: TaskRetryScheduler(),
+            launchAtLogin: SMAppServiceLaunchAtLogin())
         self.model = model
         mainWindow = MainWindow(model: model)
         changeEvents = DisplayChangeEvents { model.displaysChanged() }

@@ -109,14 +109,28 @@ final class ManualScheduler: RetryScheduler {
 }
 
 @MainActor
+final class FakeLaunchAtLogin: LaunchAtLogin {
+    var isEnabled = false
+    var failsChange = false
+    private(set) var requestedValues: [Bool] = []
+
+    func setEnabled(_ enabled: Bool) throws {
+        requestedValues.append(enabled)
+        if failsChange { throw SwitchFailure() }
+        isEnabled = enabled
+    }
+}
+
+@MainActor
 struct Setup {
     let catalog: FakeCatalog
     let memory: FakeMemory
     let powerSwitch = FakePowerSwitch()
     let scheduler = ManualScheduler()
+    let launchAtLogin = FakeLaunchAtLogin()
     let model: DisplayPanelModel
 
-    init(connected: [ConnectedDisplay], disabled: [DisplayID] = []) {
+    init(connected: [ConnectedDisplay] = [main], disabled: [DisplayID] = []) {
         catalog = FakeCatalog(connected)
         memory = FakeMemory(disabled: disabled)
         let list = DisplayList(catalog: catalog, memory: memory)
@@ -127,7 +141,8 @@ struct Setup {
             restoreAll: RestoreAllDisplays(
                 list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: FakeKnownDisplayIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
-            scheduler: scheduler)
+            scheduler: scheduler,
+            launchAtLogin: launchAtLogin)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }
