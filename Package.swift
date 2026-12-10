@@ -33,6 +33,7 @@ let package = Package(
         .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
         .executableTarget(name: "PowerSwitchCheck", dependencies: ["DisplayPowerAdapters", "DisplayKernel"], path: "checks/power-switch"),
         .executableTarget(name: "MainBrightnessCheck", dependencies: ["BrightnessAdapters", "Brightness", "DisplayKernel"], path: "checks/main-brightness"),
+        .executableTarget(name: "DDCBrightnessCheck", dependencies: ["BrightnessAdapters", "Brightness", "DisplayKernel"], path: "checks/ddc-brightness"),
         .executableTarget(name: "CrashHookCheck", dependencies: ["SafetyNetAdapters", "DisplayPowerAdapters"], path: "checks/crash-hook"),
         .executableTarget(name: "HelperBeater", dependencies: ["SafetyNetAdapters"], path: "checks/helper-beater"),
         .executableTarget(name: "SuspendingClockCheck", dependencies: ["SafetyNetAdapters"], path: "checks/suspending-clock"),
