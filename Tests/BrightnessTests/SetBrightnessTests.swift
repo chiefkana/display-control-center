@@ -20,10 +20,55 @@ private struct Setup {
 @Test func controllableDisplayGetsHardwareBrightnessAtTheRequestedLevel() throws {
     let setup = Setup()
 
-    let mode = try setup.setBrightness(BrightnessLevel(0.6), for: mainDisplay)
+    let reading = try setup.setBrightness(BrightnessLevel(0.6), for: mainDisplay)
 
-    #expect(mode == .hardware)
+    #expect(reading.mode == .hardware)
     #expect(setup.hardware.commands == [Command(level: BrightnessLevel(0.6), id: mainDisplay)])
+}
+
+@MainActor
+@Test func hardwareReadingReportsTheExactRequestedLevel() throws {
+    let setup = Setup()
+
+    let reading = try setup.setBrightness(BrightnessLevel(0.6), for: mainDisplay)
+
+    #expect(reading == BrightnessReading(level: BrightnessLevel(0.6), mode: .hardware))
+}
+
+@MainActor
+@Test func hardwareReadingAtZeroReportsZero() throws {
+    let setup = Setup()
+
+    let reading = try setup.setBrightness(BrightnessLevel(0), for: mainDisplay)
+
+    #expect(reading == BrightnessReading(level: BrightnessLevel(0), mode: .hardware))
+}
+
+@MainActor
+@Test func softwareDimmingReadingReportsTheFlooredLevelBelowTheFloor() throws {
+    let setup = Setup()
+
+    let reading = try setup.setBrightness(BrightnessLevel(0.02), for: dell)
+
+    #expect(reading == BrightnessReading(level: BrightnessLevel(0.1), mode: .softwareDimming))
+}
+
+@MainActor
+@Test func softwareDimmingReadingReportsTheFlooredLevelForNotANumber() throws {
+    let setup = Setup()
+
+    let reading = try setup.setBrightness(BrightnessLevel(.nan), for: dell)
+
+    #expect(reading == BrightnessReading(level: BrightnessLevel(0.1), mode: .softwareDimming))
+}
+
+@MainActor
+@Test func softwareDimmingReadingReportsTheRequestedLevelAboveTheFloor() throws {
+    let setup = Setup()
+
+    let reading = try setup.setBrightness(BrightnessLevel(0.5), for: dell)
+
+    #expect(reading == BrightnessReading(level: BrightnessLevel(0.5), mode: .softwareDimming))
 }
 
 @MainActor
@@ -49,9 +94,9 @@ private struct Setup {
 @Test func displayWithoutControllableHardwareBrightnessGetsSoftwareDimming() throws {
     let setup = Setup()
 
-    let mode = try setup.setBrightness(BrightnessLevel(0.5), for: dell)
+    let reading = try setup.setBrightness(BrightnessLevel(0.5), for: dell)
 
-    #expect(mode == .softwareDimming)
+    #expect(reading.mode == .softwareDimming)
     #expect(setup.dimmer.commands == [Command(level: BrightnessLevel(0.5), id: dell)])
     #expect(setup.hardware.commands.isEmpty)
 }
@@ -156,9 +201,9 @@ private struct Setup {
     try setup.setBrightness(BrightnessLevel(0.6), for: mainDisplay)
     setup.hardware.controllable = []
 
-    let mode = try setup.setBrightness(BrightnessLevel(0.03), for: mainDisplay)
+    let reading = try setup.setBrightness(BrightnessLevel(0.03), for: mainDisplay)
 
-    #expect(mode == .softwareDimming)
+    #expect(reading.mode == .softwareDimming)
     #expect(setup.dimmer.commands == [Command(level: BrightnessLevel(0.1), id: mainDisplay)])
     #expect(setup.memory.remembered == [Command(level: BrightnessLevel(0.1), id: mainDisplay)])
     #expect(setup.hardware.commands == [Command(level: BrightnessLevel(0.6), id: mainDisplay)])

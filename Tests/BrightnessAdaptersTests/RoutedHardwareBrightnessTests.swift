@@ -156,9 +156,9 @@ private final class StoringMemory: DimmingMemory {
         let dimmer = RecordingDimmer()
         let setBrightness = SetBrightness(hardware: makeRouted(), dimmer: dimmer, memory: StoringMemory())
 
-        let mode = try setBrightness(BrightnessLevel(0.5), for: unknown)
+        let reading = try setBrightness(BrightnessLevel(0.5), for: unknown)
 
-        #expect(mode == .softwareDimming)
+        #expect(reading.mode == .softwareDimming)
         #expect(dimmer.applied.map(\.display) == [unknown])
     }
 
@@ -166,9 +166,9 @@ private final class StoringMemory: DimmingMemory {
         let dimmer = RecordingDimmer()
         let setBrightness = SetBrightness(hardware: makeRouted(), dimmer: dimmer, memory: StoringMemory())
 
-        let mode = try setBrightness(BrightnessLevel(0.5), for: dell)
+        let reading = try setBrightness(BrightnessLevel(0.5), for: dell)
 
-        #expect(mode == .hardware)
+        #expect(reading.mode == .hardware)
         #expect(dimmer.applied.isEmpty)
     }
 }

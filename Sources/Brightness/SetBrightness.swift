@@ -13,14 +13,14 @@ public final class SetBrightness {
     }
 
     @discardableResult
-    public func callAsFunction(_ level: BrightnessLevel, for id: DisplayID) throws -> BrightnessMode {
+    public func callAsFunction(_ level: BrightnessLevel, for id: DisplayID) throws -> BrightnessReading {
         if hardware.isControllable(id) {
             try hardware.set(level, for: id)
-            return .hardware
+            return BrightnessReading(level: level, mode: .hardware)
         }
         let dimmed = max(level, .dimmingFloor)
         try dimmer.apply(dimmed, to: id)
         memory.remember(dimmed, for: id)
-        return .softwareDimming
+        return BrightnessReading(level: dimmed, mode: .softwareDimming)
     }
 }
