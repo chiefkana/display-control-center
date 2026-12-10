@@ -11,4 +11,6 @@ public struct DisplayEntry: Sendable, Hashable {
         self.display = display
         self.state = state
     }
+
+    var isActive: Bool { state == .enabled && display.isInArrangement }
 }

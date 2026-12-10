@@ -188,3 +188,20 @@ private struct Setup {
 
     #expect(!setup.list.canDisable(lg.id))
 }
+
+@MainActor
+@Test func aDisplayOutOfTheArrangementDoesNotCountAsEnabledForTheLastEnabledDisplayRule() {
+    let setup = Setup(connected: [main, dell.outOfArrangement])
+
+    #expect(!setup.list.canDisable(main.id))
+    #expect(setup.list.disableRefusal(main.id) == .lastEnabledDisplay)
+}
+
+@MainActor
+@Test func disablingIsRefusedWhileTheOtherEnabledDisplayIsOutOfTheArrangement() {
+    let setup = Setup(connected: [main, dell.outOfArrangement])
+
+    #expect(throws: DisableRefusal.lastEnabledDisplay) { try setup.disable(main.id) }
+
+    #expect(setup.powerSwitch.disabledIDs.isEmpty)
+}

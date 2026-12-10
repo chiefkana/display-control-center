@@ -23,7 +23,7 @@ public final class DisplayList {
         let all = entries()
         guard let entry = all.first(where: { $0.display.id == id }) else { return .notConnected }
         guard entry.state == .enabled else { return .alreadyDisabled }
-        return all.filter { $0.state == .enabled }.count > 1 ? nil : .lastEnabledDisplay
+        return all.filter(\.isActive).count > 1 ? nil : .lastEnabledDisplay
     }
 
     public func entries() -> [DisplayEntry] {
