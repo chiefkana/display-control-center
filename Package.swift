@@ -10,6 +10,7 @@ let package = Package(
         .library(name: "DisplayPowerAdapters", targets: ["DisplayPowerAdapters"]),
         .library(name: "DisplayPowerApp", targets: ["DisplayPowerApp"]),
         .library(name: "SafetyNet", targets: ["SafetyNet"]),
+        .library(name: "SafetyNetAdapters", targets: ["SafetyNetAdapters"]),
     ],
     targets: [
         .target(name: "DisplayKernel"),
@@ -21,8 +22,11 @@ let package = Package(
         .testTarget(name: "DisplayPowerAppTests", dependencies: ["DisplayPowerApp", "DisplayPower", "DisplayKernel"]),
         .target(name: "SafetyNet"),
         .testTarget(name: "SafetyNetTests", dependencies: ["SafetyNet"]),
+        .target(name: "SafetyNetAdapters"),
+        .testTarget(name: "SafetyNetAdaptersTests", dependencies: ["SafetyNetAdapters"]),
         .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
         .executableTarget(name: "PowerSwitchCheck", dependencies: ["DisplayPowerAdapters", "DisplayKernel"], path: "checks/power-switch"),
+        .executableTarget(name: "CrashHookCheck", dependencies: ["SafetyNetAdapters", "DisplayPowerAdapters"], path: "checks/crash-hook"),
     ],
     swiftLanguageModes: [.v6]
 )

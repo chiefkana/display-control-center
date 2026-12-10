@@ -12,8 +12,11 @@ private let configureDisplayEnabled: ConfigureDisplayEnabled? = {
     return unsafeBitCast(symbol, to: ConfigureDisplayEnabled.self)
 }()
 
-@MainActor
 struct SkyLightDisplayConfigurationDriver: DisplayConfigurationDriver {
+    static func prepare() {
+        _ = configureDisplayEnabled
+    }
+
     func begin() -> (config: CGDisplayConfigRef?, status: CGError) {
         var config: CGDisplayConfigRef?
         let status = CGBeginDisplayConfiguration(&config)

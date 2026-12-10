@@ -3,8 +3,7 @@ import DisplayKernel
 @testable import DisplayPowerAdapters
 import Testing
 
-@MainActor
-private final class RecordingDriver: DisplayConfigurationDriver {
+private final class RecordingDriver: DisplayConfigurationDriver, @unchecked Sendable {
     enum Call: Equatable {
         case begin
         case configure(DisplayID, enabled: Bool)
