@@ -1,6 +1,7 @@
 import DisplayKernel
 import DisplayPower
 import DisplayPowerApp
+import Foundation
 
 let main = ConnectedDisplay(
     id: DisplayID(1), name: "Built-in", kind: .main, resolution: Resolution(width: 3024, height: 1964),
@@ -47,7 +48,35 @@ final class FakeMemory: DisabledDisplayMemory {
 
 struct SwitchFailure: Error, Equatable {}
 
+final class EventLog {
+    private(set) var events: [String] = []
+
+    func record(_ event: String) { events.append(event) }
+}
+
+struct RegistrationFailure: LocalizedError {
+    var errorDescription: String? { "Approve Screen Control in Login Items" }
+}
+
+@MainActor
+final class FakeWatchdogRegistration: WatchdogRegistration {
+    var isRegistered = false
+    var failure: Error?
+    private(set) var registerCount = 0
+    private let log: EventLog
+
+    init(log: EventLog) { self.log = log }
+
+    func register() throws {
+        registerCount += 1
+        log.record("register")
+        if let failure { throw failure }
+        isRegistered = true
+    }
+}
+
 final class FakePowerSwitch: DisplayPowerSwitch {
+    var log: EventLog?
     var enabledIDs: [DisplayID] = []
     var disabledIDs: [DisplayID] = []
     var enableAttempts = 0
@@ -56,6 +85,7 @@ final class FakePowerSwitch: DisplayPowerSwitch {
 
     func enable(_ id: DisplayID) throws {
         enableAttempts += 1
+        log?.record("enable")
         if failingEnables > 0 {
             failingEnables -= 1
             throw SwitchFailure()
@@ -128,10 +158,14 @@ struct Setup {
     let powerSwitch = FakePowerSwitch()
     let scheduler = ManualScheduler()
     let launchAtLogin = FakeLaunchAtLogin()
+    let log = EventLog()
+    let watchdogRegistration: FakeWatchdogRegistration
     let model: DisplayPanelModel
 
     init(connected: [ConnectedDisplay] = [main], disabled: [DisplayID] = []) {
         catalog = FakeCatalog(connected)
+        watchdogRegistration = FakeWatchdogRegistration(log: log)
+        powerSwitch.log = log
         memory = FakeMemory(disabled: disabled)
         let list = DisplayList(catalog: catalog, memory: memory)
         model = DisplayPanelModel(
@@ -142,7 +176,8 @@ struct Setup {
                 list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: FakeKnownDisplayIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
             scheduler: scheduler,
-            launchAtLogin: launchAtLogin)
+            launchAtLogin: launchAtLogin,
+            watchdogRegistration: watchdogRegistration)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }

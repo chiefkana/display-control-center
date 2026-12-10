@@ -11,6 +11,10 @@
         <key>com.kaspi.ScreenControl.watchdog</key>
         <true/>
     </dict>
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>com.kaspi.ScreenControl</string>
+    </array>
     <key>KeepAlive</key>
     <true/>
     <key>RunAtLoad</key>

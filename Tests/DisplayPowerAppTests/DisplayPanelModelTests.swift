@@ -285,3 +285,165 @@ import Testing
     #expect(setup.row(dell.id) == nil)
     #expect(setup.memory.disabledIDs().isEmpty)
 }
+
+@MainActor
+@Test func launchRegistersAnUnregisteredWatchdog() {
+    let setup = Setup()
+
+    setup.model.launch()
+
+    #expect(setup.watchdogRegistration.registerCount == 1)
+    #expect(setup.watchdogRegistration.isRegistered)
+}
+
+@MainActor
+@Test func launchSkipsAnAlreadyRegisteredWatchdog() {
+    let setup = Setup()
+    setup.watchdogRegistration.isRegistered = true
+
+    setup.model.launch()
+
+    #expect(setup.watchdogRegistration.registerCount == 0)
+}
+
+@MainActor
+@Test func launchingTwiceRegistersTheWatchdogOnce() {
+    let setup = Setup()
+
+    setup.model.launch()
+    setup.model.launch()
+
+    #expect(setup.watchdogRegistration.registerCount == 1)
+}
+
+@MainActor
+@Test func launchRegistersTheWatchdogAfterEnablingEveryDisplay() {
+    let setup = Setup(connected: [main, dell.outOfArrangement], disabled: [dell.id])
+
+    setup.model.launch()
+
+    #expect(setup.log.events == ["enable", "register"])
+}
+
+@MainActor
+@Test func failedWatchdogRegistrationShowsAWatchdogMessageAndStillRestoresDisplays() {
+    let setup = Setup(connected: [main, dell.outOfArrangement], disabled: [dell.id])
+    setup.watchdogRegistration.failure = RegistrationFailure()
+
+    setup.model.launch()
+
+    #expect(setup.model.watchdogMessage != nil)
+    #expect(setup.model.errorMessage == nil)
+    #expect(setup.powerSwitch.enabledIDs == [dell.id])
+    #expect(setup.memory.disabledIDs().isEmpty)
+}
+
+@MainActor
+@Test func watchdogMessageIsTheRegistrationErrorTextFromThePort() {
+    let setup = Setup()
+    setup.watchdogRegistration.failure = RegistrationFailure()
+
+    setup.model.launch()
+
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func failedRestoreErrorIsKeptWhenRegistrationAlsoFails() {
+    let setup = Setup(connected: [main, dell.outOfArrangement], disabled: [dell.id])
+    setup.powerSwitch.failingEnables = 1
+    setup.watchdogRegistration.failure = RegistrationFailure()
+
+    setup.model.launch()
+
+    #expect(setup.model.errorMessage != nil)
+    #expect(setup.model.errorMessage != RegistrationFailure().errorDescription)
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func toggleDoesNotClearTheWatchdogMessage() {
+    let setup = Setup(connected: [main, dell])
+    setup.watchdogRegistration.failure = RegistrationFailure()
+    setup.model.launch()
+
+    setup.model.toggle(dell.id)
+
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func settingLaunchAtLoginDoesNotClearTheWatchdogMessage() {
+    let setup = Setup()
+    setup.watchdogRegistration.failure = RegistrationFailure()
+    setup.model.launch()
+
+    setup.model.setLaunchAtLogin(true)
+
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func refreshDoesNotClearTheWatchdogMessage() {
+    let setup = Setup()
+    setup.watchdogRegistration.failure = RegistrationFailure()
+    setup.model.launch()
+
+    setup.model.refresh()
+
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func successfulDisplayChangeDoesNotClearTheWatchdogMessage() {
+    let setup = Setup(connected: [main, dell])
+    setup.watchdogRegistration.failure = RegistrationFailure()
+    setup.model.launch()
+
+    setup.model.displaysChanged()
+
+    #expect(setup.model.errorMessage == nil)
+    #expect(setup.model.watchdogMessage == RegistrationFailure().errorDescription)
+}
+
+@MainActor
+@Test func launchingAgainAfterAFailedRegistrationRetriesAndClearsTheWatchdogMessage() {
+    let setup = Setup()
+    setup.watchdogRegistration.failure = RegistrationFailure()
+    setup.model.launch()
+    setup.watchdogRegistration.failure = nil
+
+    setup.model.launch()
+
+    #expect(setup.watchdogRegistration.registerCount == 2)
+    #expect(setup.model.watchdogMessage == nil)
+}
+
+@MainActor
+@Test func launchWithAnAlreadyRegisteredWatchdogShowsNoWatchdogMessage() {
+    let setup = Setup()
+    setup.watchdogRegistration.isRegistered = true
+
+    setup.model.launch()
+
+    #expect(setup.model.watchdogMessage == nil)
+}
+
+@MainActor
+@Test func failedRestoreDoesNotStopTheWatchdogRegistration() {
+    let setup = Setup(connected: [main, dell.outOfArrangement], disabled: [dell.id])
+    setup.powerSwitch.failingEnables = 1
+
+    setup.model.launch()
+
+    #expect(setup.watchdogRegistration.registerCount == 1)
+}
+
+@MainActor
+@Test func successfulLaunchShowsNoError() {
+    let setup = Setup()
+
+    setup.model.launch()
+
+    #expect(setup.model.errorMessage == nil)
+}

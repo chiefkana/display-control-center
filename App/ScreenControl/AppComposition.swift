@@ -2,6 +2,8 @@ import AppKit
 import DisplayPower
 import DisplayPowerAdapters
 import DisplayPowerApp
+import SafetyNet
+import SafetyNetAdapters
 
 @MainActor
 final class AppComposition {
@@ -10,7 +12,11 @@ final class AppComposition {
     let model: DisplayPanelModel
     let mainWindow: MainWindow
     private let changeEvents: DisplayChangeEvents
-    private let quitHooks: QuitHooks
+    private let heartbeatChannel: XPCHeartbeatChannel
+    private let heartbeat: Heartbeat
+    private let crashSafeEnabler = CrashSafeDisplayEnabler()
+    private var isShutDown = false
+    private lazy var quitHooks = QuitHooks { [weak self] in self?.shutdown() }
 
     private init() {
         let memory = InMemoryDisabledDisplayMemory()
@@ -24,18 +30,38 @@ final class AppComposition {
                 list: list, memory: memory, powerSwitch: powerSwitch, knownDisplayIDs: KnownDisplayRecordIDs()),
             handleChanged: HandleDisplaysChanged(list: list, memory: memory, powerSwitch: powerSwitch),
             scheduler: TaskRetryScheduler(),
-            launchAtLogin: SMAppServiceLaunchAtLogin())
+            launchAtLogin: SMAppServiceLaunchAtLogin(),
+            watchdogRegistration: SMAppServiceWatchdogRegistration())
         self.model = model
         mainWindow = MainWindow(model: model)
         changeEvents = DisplayChangeEvents { model.displaysChanged() }
-        quitHooks = QuitHooks { model.quit() }
+        let channel = XPCHeartbeatChannel(machServiceName: WatchdogService.machServiceName)
+        let heartbeat = Heartbeat(channel: channel, scheduler: SuspendingClockWorkScheduler())
+        heartbeatChannel = channel
+        self.heartbeat = heartbeat
     }
 
     func start() {
         quitHooks.install()
+        installCrashHook()
         model.launch()
+        heartbeat.start()
         changeEvents.start()
         observeSleep()
+    }
+
+    func shutdown() {
+        guard !isShutDown else { return }
+        isShutDown = true
+        heartbeat.stop()
+        heartbeatChannel.invalidate()
+        model.quit()
+    }
+
+    private func installCrashHook() {
+        let enabler = crashSafeEnabler
+        enabler.prepare()
+        CrashHook(installer: SigactionSignalInstaller(), restore: enabler.enableAll).install()
     }
 
     private func observeSleep() {

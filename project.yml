@@ -25,6 +25,10 @@ targets:
         product: DisplayPowerAdapters
       - package: ScreenControl
         product: DisplayPowerApp
+      - package: ScreenControl
+        product: SafetyNet
+      - package: ScreenControl
+        product: SafetyNetAdapters
       - target: ScreenControlWatchdog
         embed: true
         codeSign: true

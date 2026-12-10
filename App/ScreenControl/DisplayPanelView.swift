@@ -14,6 +14,9 @@ struct DisplayPanelView: View {
             if let message = model.errorMessage {
                 Text(message).foregroundStyle(.red)
             }
+            if let message = model.watchdogMessage {
+                Text(message).foregroundStyle(.red)
+            }
             Divider()
             Toggle(
                 "Launch at login",

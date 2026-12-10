@@ -7,6 +7,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        AppComposition.shared.model.quit()
+        AppComposition.shared.shutdown()
     }
 }

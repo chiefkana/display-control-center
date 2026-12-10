@@ -1,13 +1,16 @@
 import Foundation
 
 public final class HeartbeatListener: NSObject, NSXPCListenerDelegate {
+    private let codeSigningRequirement: String?
     private let onBeat: @MainActor (pid_t) -> Void
 
-    public init(onBeat: @escaping @MainActor (pid_t) -> Void) {
+    public init(codeSigningRequirement: String?, onBeat: @escaping @MainActor (pid_t) -> Void) {
+        self.codeSigningRequirement = codeSigningRequirement
         self.onBeat = onBeat
     }
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
+        if let codeSigningRequirement { newConnection.setCodeSigningRequirement(codeSigningRequirement) }
         newConnection.exportedInterface = NSXPCInterface(with: HeartbeatReceiving.self)
         newConnection.exportedObject = ConnectionHeartbeatReceiver(pid: newConnection.processIdentifier, onBeat: onBeat)
         newConnection.resume()

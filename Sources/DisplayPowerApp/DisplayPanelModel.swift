@@ -11,10 +11,12 @@ public final class DisplayPanelModel {
 
     public private(set) var rows: [DisplayRow] = []
     public private(set) var errorMessage: String?
+    public private(set) var watchdogMessage: String?
     public private(set) var isLaunchAtLoginEnabled = false
     public private(set) var launchAtLoginRevision = 0
 
     @ObservationIgnored private let launchAtLogin: LaunchAtLogin
+    @ObservationIgnored private let watchdogRegistration: WatchdogRegistration
     @ObservationIgnored private let list: DisplayList
     @ObservationIgnored private let disable: DisableDisplay
     @ObservationIgnored private let enable: EnableDisplay
@@ -26,8 +28,10 @@ public final class DisplayPanelModel {
 
     public init(
         list: DisplayList, disable: DisableDisplay, enable: EnableDisplay, restoreAll: RestoreAllDisplays,
-        handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler, launchAtLogin: LaunchAtLogin
+        handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler, launchAtLogin: LaunchAtLogin,
+        watchdogRegistration: WatchdogRegistration
     ) {
+        self.watchdogRegistration = watchdogRegistration
         self.launchAtLogin = launchAtLogin
         self.list = list
         self.disable = disable
@@ -50,6 +54,7 @@ public final class DisplayPanelModel {
 
     public func launch() {
         restoreEverything()
+        registerWatchdog()
     }
 
     public func quit() {
@@ -82,6 +87,14 @@ public final class DisplayPanelModel {
     private func restoreEverything() {
         show(error: caughtError { try restoreAll() })
         refresh()
+    }
+
+    private func registerWatchdog() {
+        guard !watchdogRegistration.isRegistered else {
+            watchdogMessage = nil
+            return
+        }
+        watchdogMessage = caughtError(from: watchdogRegistration.register)?.localizedDescription
     }
 
     private func attemptChange(elapsed: Duration) {
