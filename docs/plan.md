@@ -82,7 +82,24 @@ A REQ split across tasks is met only when every listed part is done.
 
 ## Milestone 3 – Brightness
 
-Hardware brightness (Main, DDC), Software dimming, memory, idle cost. REQs 20–26.
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 3.1 | Domain `Brightness`: `BrightnessLevel`, ports (`HardwareBrightness`, `SoftwareDimmer`, `DimmingMemory`), `SetBrightness` (Hardware brightness when controllable, else Software dimming with the 10% floor and memory), `CurrentBrightness` | 20, 21, 22, 23, 24 | domain | todo |
+| 3.2 | Domain: `DragThrottle` (at most one command per 50 ms per display, always the final value) and `ReapplyDimming` | 21, 24 | domain | todo |
+| 3.3 | Adapter: Main display Hardware brightness through DisplayServices | 20 | adapter | todo |
+| 3.4 | Adapter: External display Hardware brightness over DDC (IOAVService, VCP 0x10), capability detection, off the main actor | 21 | adapter | todo |
+| 3.5 | Adapter: gamma Software dimmer, UserDefaults dimming memory, routing `HardwareBrightness` by display kind | 22, 23, 24 | adapter | todo |
+| 3.6 | App: slider per row, greyed on Disabled displays, Software dimming marker, throttle and reapply wiring, composition; idle check | 20–26 | app | todo |
+
+### Split requirements
+
+- **REQ-20:** 3.1 routing and tests with fakes; 3.3 DisplayServices adapter and manual check; 3.6 slider.
+- **REQ-21:** 3.1 routing; 3.2 throttle (50 ms, final value); 3.4 DDC adapter and manual check.
+- **REQ-22:** 3.1 fallback when Hardware brightness is not controllable; 3.5 gamma dimmer; 3.6 UI marker.
+- **REQ-23:** 3.1 the 10% floor applies to Software dimming only.
+- **REQ-24:** 3.1 remembers the level; 3.2 `ReapplyDimming`; 3.5 persistent memory; 3.6 calls it after enable, wake and any display change.
+- **REQ-25:** 3.6 greyed slider that ignores input on a Disabled display.
+- **REQ-26:** brightness adds no polling: the throttle schedules only while a drag is in flight (3.2), and 3.6 has a manual idle check.
 
 ## Milestone 4 – Brightness Keys
 
