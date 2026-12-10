@@ -85,7 +85,7 @@ A REQ split across tasks is met only when every listed part is done.
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
 | 3.1 | Domain `Brightness`: `BrightnessLevel`, ports (`HardwareBrightness`, `SoftwareDimmer`, `DimmingMemory`), `SetBrightness` (Hardware brightness when controllable, else Software dimming with the 10% floor and memory), `CurrentBrightness` | 20, 21, 22, 23, 24 | domain | done |
-| 3.2 | Domain: `DragThrottle` (at most one command per 50 ms per display, always the final value) and `ReapplyDimming` | 21, 24 | domain | todo |
+| 3.2 | Domain: `DragThrottle` (at most one command per 50 ms per display, always the final value) and `ReapplyDimming` | 21, 24 | domain | done |
 | 3.3 | Adapter: Main display Hardware brightness through DisplayServices | 20 | adapter | todo |
 | 3.4 | Adapter: External display Hardware brightness over DDC (IOAVService, VCP 0x10), capability detection, off the main actor | 21 | adapter | todo |
 | 3.5 | Adapter: gamma Software dimmer, UserDefaults dimming memory, routing `HardwareBrightness` by display kind | 22, 23, 24 | adapter | todo |

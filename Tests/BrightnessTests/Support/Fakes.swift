@@ -35,10 +35,12 @@ final class FakeHardware: HardwareBrightness {
 
 final class FakeDimmer: SoftwareDimmer {
     var failure: PortFailure?
+    var failures: [DisplayID: Error] = [:]
     private(set) var commands: [Command] = []
 
     func apply(_ level: BrightnessLevel, to id: DisplayID) throws {
         if let failure { throw failure }
+        if let failure = failures[id] { throw failure }
         commands.append(Command(level: level, id: id))
     }
 }
@@ -57,4 +59,18 @@ final class FakeDimmingMemory: DimmingMemory {
         levels[id] = level
         remembered.append(Command(level: level, id: id))
     }
+}
+
+struct DisplayFailure: Error, Equatable {
+    let id: DisplayID
+}
+
+final class FakeDimmedDisplays: DimmedDisplays {
+    var ids: [DisplayID]
+
+    init(_ ids: [DisplayID] = []) {
+        self.ids = ids
+    }
+
+    func displayIDs() -> [DisplayID] { ids }
 }
