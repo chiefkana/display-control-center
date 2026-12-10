@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "DisplayPower", targets: ["DisplayPower"]),
         .library(name: "DisplayPowerAdapters", targets: ["DisplayPowerAdapters"]),
         .library(name: "DisplayPowerApp", targets: ["DisplayPowerApp"]),
+        .library(name: "SafetyNet", targets: ["SafetyNet"]),
     ],
     targets: [
         .target(name: "DisplayKernel"),
@@ -18,6 +19,8 @@ let package = Package(
         .testTarget(name: "DisplayPowerAdaptersTests", dependencies: ["DisplayPowerAdapters", "DisplayPower", "DisplayKernel"]),
         .target(name: "DisplayPowerApp", dependencies: ["DisplayPower", "DisplayKernel"]),
         .testTarget(name: "DisplayPowerAppTests", dependencies: ["DisplayPowerApp", "DisplayPower", "DisplayKernel"]),
+        .target(name: "SafetyNet"),
+        .testTarget(name: "SafetyNetTests", dependencies: ["SafetyNet"]),
         .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
         .executableTarget(name: "PowerSwitchCheck", dependencies: ["DisplayPowerAdapters", "DisplayKernel"], path: "checks/power-switch"),
     ],
