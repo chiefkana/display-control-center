@@ -118,4 +118,18 @@ private final class Rig {
 
         #expect(rig.receiver.pids.isEmpty)
     }
+
+    @Test func beatClaimingAnotherPidThanTheConnectionsIsIgnored() async {
+        let rig = Rig()
+        defer { rig.tearDown() }
+        let forged = rig.connection.remoteObjectProxyWithErrorHandler { _ in } as? HeartbeatReceiving
+
+        forged?.beat(pid: getpid() + 1)
+        rig.channel.beat()
+        let arrived = await waitUntil { !rig.receiver.pids.isEmpty }
+        await pause(.milliseconds(200))
+
+        #expect(arrived)
+        #expect(rig.receiver.pids == [getpid()])
+    }
 }

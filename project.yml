@@ -9,7 +9,13 @@ targets:
   ScreenControl:
     type: application
     platform: macOS
-    sources: [App/ScreenControl]
+    sources:
+      - App/ScreenControl
+      - path: Helper/com.kaspi.ScreenControl.watchdog.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
     dependencies:
       - package: ScreenControl
         product: DisplayKernel
@@ -19,6 +25,11 @@ targets:
         product: DisplayPowerAdapters
       - package: ScreenControl
         product: DisplayPowerApp
+      - target: ScreenControlWatchdog
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
     settings:
       base:
         SWIFT_VERSION: "6.0"
@@ -27,3 +38,21 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kaspi.ScreenControl
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
+  ScreenControlWatchdog:
+    type: tool
+    platform: macOS
+    sources: [Helper/ScreenControlWatchdog]
+    dependencies:
+      - package: ScreenControl
+        product: DisplayPowerAdapters
+      - package: ScreenControl
+        product: SafetyNet
+      - package: ScreenControl
+        product: SafetyNetAdapters
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        PRODUCT_NAME: ScreenControlWatchdog
+        SKIP_INSTALL: YES

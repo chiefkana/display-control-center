@@ -1,6 +1,6 @@
 import Foundation
 
-public final class HeartbeatListener: NSObject, NSXPCListenerDelegate, HeartbeatReceiving {
+public final class HeartbeatListener: NSObject, NSXPCListenerDelegate {
     private let onBeat: @MainActor (pid_t) -> Void
 
     public init(onBeat: @escaping @MainActor (pid_t) -> Void) {
@@ -9,13 +9,25 @@ public final class HeartbeatListener: NSObject, NSXPCListenerDelegate, Heartbeat
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
         newConnection.exportedInterface = NSXPCInterface(with: HeartbeatReceiving.self)
-        newConnection.exportedObject = self
+        newConnection.exportedObject = ConnectionHeartbeatReceiver(pid: newConnection.processIdentifier, onBeat: onBeat)
         newConnection.resume()
         return true
     }
+}
 
-    public func beat(pid: Int32) {
+private final class ConnectionHeartbeatReceiver: NSObject, HeartbeatReceiving {
+    private let pid: pid_t
+    private let onBeat: @MainActor (pid_t) -> Void
+
+    init(pid: pid_t, onBeat: @escaping @MainActor (pid_t) -> Void) {
+        self.pid = pid
+        self.onBeat = onBeat
+    }
+
+    func beat(pid claimed: Int32) {
+        guard claimed == pid else { return }
         let onBeat = onBeat
+        let pid = pid
         DispatchQueue.main.async {
             MainActor.assumeIsolated { onBeat(pid) }
         }

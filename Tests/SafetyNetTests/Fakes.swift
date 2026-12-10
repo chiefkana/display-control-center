@@ -1,3 +1,4 @@
+import Foundation
 @testable import SafetyNet
 
 struct RestoreFailure: Error {}
@@ -16,7 +17,11 @@ final class FakeRestorer: DisplayRestorer {
 @MainActor
 final class FakeAppProcess: AppProcess {
     var isRunning: Bool
-    init(isRunning: Bool) { self.isRunning = isRunning }
+    var runningPID: pid_t?
+    init(isRunning: Bool, runningPID: pid_t? = nil) {
+        self.isRunning = isRunning
+        self.runningPID = runningPID
+    }
 }
 
 @MainActor

@@ -1,3 +1,5 @@
+import Foundation
+
 @MainActor
 public protocol DisplayRestorer {
     func restoreAll() throws
@@ -6,6 +8,7 @@ public protocol DisplayRestorer {
 @MainActor
 public protocol AppProcess {
     var isRunning: Bool { get }
+    var runningPID: pid_t? { get }
 }
 
 @MainActor

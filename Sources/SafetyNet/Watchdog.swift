@@ -1,3 +1,5 @@
+import Foundation
+
 @MainActor
 public final class Watchdog {
     public static let silenceLimit: Duration = .seconds(10)
@@ -12,6 +14,8 @@ public final class Watchdog {
         self.appProcess = appProcess
         self.scheduler = scheduler
     }
+
+    public var runningAppPID: pid_t? { appProcess.runningPID }
 
     public func start() {
         if appProcess.isRunning {

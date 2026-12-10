@@ -39,3 +39,5 @@ public final class ProcessExitWatch {
         kill(pid, 0) == -1 && errno == ESRCH
     }
 }
+
+extension ProcessExitWatch: AppExitWatching {}
