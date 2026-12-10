@@ -61,8 +61,8 @@ A REQ split across tasks is met only when every listed part is done.
 | 2.1 | Domain `SafetyNet`: `Watchdog` (restore on app exit, restore after 10 s without heartbeat, start with app running or not) and `Heartbeat` (send every 2 s) | 13, 14, 15, 16 | domain | done |
 | 2.2 | Adapter: crash signal hook that enables every known display, then re-raises | 11 | adapter | done |
 | 2.3 | Launch at login: port in `DisplayPowerApp`, panel toggle, SMAppService adapter | 41 | app | done |
-| 2.4 | Safety net adapters: suspending-clock `WorkScheduler`, process exit watch, XPC heartbeat channel (client + listener), running-app lookup, known displays read from the app's defaults domain | 13, 14, 16 | adapter | todo |
-| 2.5 | Watchdog helper executable: composition of `Watchdog` with the 2.4 adapters, LaunchAgent plist, `project.yml` target embedded in the app, SMAppService registration, no launch API | 13–17 | app | todo |
+| 2.4 | Safety net adapters: suspending-clock `WorkScheduler`, process exit watch, XPC heartbeat channel (client + listener), running-app lookup | 13, 14, 16 | adapter | done |
+| 2.5 | Watchdog helper executable: composition of `Watchdog` with the 2.4 adapters, LaunchAgent plist, `project.yml` target embedded in the app, SMAppService registration, no launch API, known displays read from the app's defaults domain, beat pid checked against the connection's pid | 13–17 | app | todo |
 | 2.6 | Compose in the app: start `Heartbeat`, register helper, install `CrashHook`; manual check script | 10–17, 41 | app | todo |
 
 ### Split requirements

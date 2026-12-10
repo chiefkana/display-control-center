@@ -22,11 +22,12 @@ let package = Package(
         .testTarget(name: "DisplayPowerAppTests", dependencies: ["DisplayPowerApp", "DisplayPower", "DisplayKernel"]),
         .target(name: "SafetyNet"),
         .testTarget(name: "SafetyNetTests", dependencies: ["SafetyNet"]),
-        .target(name: "SafetyNetAdapters"),
-        .testTarget(name: "SafetyNetAdaptersTests", dependencies: ["SafetyNetAdapters"]),
+        .target(name: "SafetyNetAdapters", dependencies: ["SafetyNet"]),
+        .testTarget(name: "SafetyNetAdaptersTests", dependencies: ["SafetyNetAdapters", "SafetyNet"]),
         .executableTarget(name: "CatalogAdapterCheck", dependencies: ["DisplayPowerAdapters", "DisplayPower"], path: "checks/catalog-adapter"),
         .executableTarget(name: "PowerSwitchCheck", dependencies: ["DisplayPowerAdapters", "DisplayKernel"], path: "checks/power-switch"),
         .executableTarget(name: "CrashHookCheck", dependencies: ["SafetyNetAdapters", "DisplayPowerAdapters"], path: "checks/crash-hook"),
+        .executableTarget(name: "SuspendingClockCheck", dependencies: ["SafetyNetAdapters"], path: "checks/suspending-clock"),
     ],
     swiftLanguageModes: [.v6]
 )
