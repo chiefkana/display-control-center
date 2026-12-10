@@ -88,14 +88,14 @@ A REQ split across tasks is met only when every listed part is done.
 | 3.2 | Domain: `DragThrottle` (at most one command per 50 ms per display, always the final value) and `ReapplyDimming` | 21, 24 | domain | done |
 | 3.3 | Adapter: Main display Hardware brightness through DisplayServices | 20 | adapter | done |
 | 3.4 | Adapter: External display Hardware brightness over DDC (IOAVService, VCP 0x10), capability detection, off the main actor | 21 | adapter | done |
-| 3.5 | Adapter: gamma Software dimmer, UserDefaults dimming memory, routing `HardwareBrightness` by display kind | 22, 23, 24 | adapter | todo |
+| 3.5 | Adapter: gamma Software dimmer, UserDefaults dimming memory, routing `HardwareBrightness` to the Main display adapter first, then the DDC adapter | 22, 23, 24 | adapter | done |
 | 3.6 | App: slider per row, greyed on Disabled displays, Software dimming marker, throttle and reapply wiring, composition; idle check | 20–26 | app | todo |
 
 ### Split requirements
 
 - **REQ-20:** 3.1 routing and tests with fakes; 3.3 DisplayServices adapter and manual check; 3.6 slider.
 - **REQ-21:** 3.1 routing; 3.2 throttle (50 ms, final value); 3.4 DDC adapter and manual check.
-- **REQ-22:** 3.1 fallback when Hardware brightness is not controllable; 3.5 gamma dimmer; 3.6 UI marker.
+- **REQ-22:** 3.1 fallback when Hardware brightness is not controllable; 3.5 gamma dimmer; 3.6 UI marker. Decision: routing is by claim, not by kind; the DDC probe set in 3.6 contains External displays only, and a Main display whose DisplayServices call cannot change brightness falls back to Software dimming instead of having no slider.
 - **REQ-23:** 3.1 the 10% floor applies to Software dimming only.
 - **REQ-24:** 3.1 remembers the level; 3.2 `ReapplyDimming`; 3.5 persistent memory; 3.6 calls it after enable, wake and any display change.
 - **REQ-25:** 3.6 greyed slider that ignores input on a Disabled display.

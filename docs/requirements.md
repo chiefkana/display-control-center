@@ -80,7 +80,7 @@ An External display's slider sets its **Hardware brightness** over DDC when the 
 *Accepts when:* dragging sends at most one command per 50 ms and always sends the final value.
 
 **REQ-22 Software dimming fallback**
-An External display without controllable Hardware brightness gets **Software dimming**, marked as such in the UI.
+An External display without controllable Hardware brightness gets **Software dimming**, marked as such in the UI. A Main display whose Hardware brightness cannot be controlled also falls back to Software dimming.
 
 **REQ-23 Software dimming floor**
 **Software dimming** never goes below 10%.
