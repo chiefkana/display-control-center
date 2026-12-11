@@ -108,8 +108,8 @@ A REQ split across tasks is met only when every listed part is done.
 |---|------|------|------|--------|
 | 4.1 | Domain `BrightnessKeys`: `KeyStep` (1/16, Option+Shift 1/64), `HandleBrightnessKey` (display under the cursor, skip Disabled displays, step the current level, set it, show the indicator, report whether the key was consumed) | 30, 31, 32, 33 | domain | done |
 | 4.2 | Adapter: media key event tap (brightness up and down), Accessibility permission check and prompt, cursor-to-display lookup | 30 | adapter | done |
-| 4.3 | Adapter: on-screen indicator overlay on the affected display | 32 | adapter | todo |
-| 4.4 | App: permission state and prompt line in the panel, composition, end-to-end manual check | 30–33 | app | todo |
+| 4.3 | Adapter: on-screen indicator overlay on the affected display | 32 | adapter | done |
+| 4.4 | App: permission state and prompt line in the panel (refreshed on panel open and app activation, never polled), composition (the app runs as an agent app; the indicator scheduler is `TaskBrightnessScheduler` from the composition root), end-to-end manual check | 30–33 | app | todo |
 
 ### Split requirements
 

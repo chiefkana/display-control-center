@@ -33,8 +33,8 @@ let package = Package(
         .testTarget(name: "BrightnessPanelTests", dependencies: ["BrightnessPanel", "Brightness", "DisplayKernel", "DisplayPower", "DisplayPowerApp"]),
         .target(name: "BrightnessKeys", dependencies: ["Brightness", "DisplayKernel", "DisplayPower"]),
         .testTarget(name: "BrightnessKeysTests", dependencies: ["BrightnessKeys", "Brightness", "DisplayKernel", "DisplayPower"]),
-        .target(name: "BrightnessKeysAdapters", dependencies: ["BrightnessKeys", "DisplayKernel"]),
-        .testTarget(name: "BrightnessKeysAdaptersTests", dependencies: ["BrightnessKeysAdapters", "BrightnessKeys", "DisplayKernel"]),
+        .target(name: "BrightnessKeysAdapters", dependencies: ["BrightnessKeys", "Brightness", "DisplayKernel"]),
+        .testTarget(name: "BrightnessKeysAdaptersTests", dependencies: ["BrightnessKeysAdapters", "BrightnessKeys", "Brightness", "DisplayKernel"]),
         .target(name: "SafetyNet"),
         .testTarget(name: "SafetyNetTests", dependencies: ["SafetyNet"]),
         .target(name: "SafetyNetAdapters", dependencies: ["SafetyNet"]),
@@ -48,6 +48,7 @@ let package = Package(
         .executableTarget(name: "HelperBeater", dependencies: ["SafetyNetAdapters"], path: "checks/helper-beater"),
         .executableTarget(name: "KeyTapCheck", dependencies: ["BrightnessKeysAdapters"], path: "checks/key-tap"),
         .executableTarget(name: "SuspendingClockCheck", dependencies: ["SafetyNetAdapters"], path: "checks/suspending-clock"),
+        .executableTarget(name: "IndicatorCheck", dependencies: ["BrightnessKeysAdapters", "BrightnessAdapters", "Brightness", "DisplayKernel"], path: "checks/indicator"),
     ],
     swiftLanguageModes: [.v6]
 )
