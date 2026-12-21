@@ -108,7 +108,7 @@ The app leaves no brightness change behind while it is not running.
 The brightness keys control the Enabled display under the cursor. The app asks for Accessibility permission to do this.
 
 **REQ-31 Key steps**
-Each press moves brightness by 1/16. With Option+Shift, by 1/64.
+Each press moves brightness by 1/32. With Option+Shift, by 1/128.
 
 **REQ-32 Brightness indicator**
 Each key press shows an on-screen indicator on the affected display with the new level.
