@@ -143,3 +143,20 @@ A REQ split across tasks is met only when every listed part is done.
   - The launch rule runs after every probe cycle **while awake** (a probe that finishes after sleep began is dropped, and the wake probe runs the rule), because a DDC display cannot be read before its probe: at launch, and again on wake, enable and display change. It must therefore be safe to run more than once: a display that holds the app's level keeps its record untouched, and only a level that is neither `own` nor `app` (a change by someone else) is adopted. Keeping the record for the app's own level is also what makes the release work after a crash, where no release ran and the display is still at `app`.
   - A claim is keyed by display identity, and `claimedDisplayIDs()` resolves those keys against the displays the app currently sees, so a display that comes back on a new display id is still found (REQ-24 needs the same for Software dimming). A claim for a display that is not connected is kept but not enumerated: there is nothing to read or set.
 
+## Milestone 6 – Accessibility trust
+
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 6.1 | Panel: the permission line names the stale grant, so an already-enabled Screen Control is not a dead end (switch it off and on again, or reset it); tests and check 4.4 | 30 | app | todo |
+| 6.2 | Signing: a stable self-signed identity so macOS stops identifying the app by its binary hash and the Accessibility grant survives a rebuild; ADR 0003, project.yml for the app and the helper, manual check | 30 | infra | todo |
+
+### Split requirements
+
+- **REQ-30**
+  - 4.2, 4.4: the app asks for Accessibility permission, and the panel shows the state, refreshed on panel open and app activation only (never polled).
+  - 6.1: the state the user meets when the grant exists but does not match the running build. The app cannot read the System Settings toggle — `AXIsProcessTrusted()` is all macOS offers — so the line is the only place to explain the mismatch, and it must stay short enough for the 320 pt panel.
+  - 6.2: removes the cause of that mismatch. See ADR 0003.
+- **Decisions**
+  - 6.1 changes the wording only: the prompt is still asked once, and the state is still refreshed on panel open and app activation. Check 4.4 gains the same explanation in its Known limits and a step that records how an existing grant behaves across a rebuild.
+  - 6.2 is setup, not behaviour: once the identity is pinned, building needs the certificate (manual signing with a missing identity fails instead of falling back to ad-hoc), so the certificate is a one-time prerequisite. No test can assert a TCC grant, so the manual check is the verification, and it records which identity the build used.
+
