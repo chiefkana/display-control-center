@@ -73,6 +73,7 @@ final class AppComposition {
         changeEvents.start()
         observeSleep()
         observeActivation()
+        observeAccessibilityChanges()
     }
 
     func shutdown() {
@@ -138,9 +139,20 @@ final class AppComposition {
     }
 
     private func observeActivation() {
+        let center = NotificationCenter.default
         let model = model
-        NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { model.refreshBrightnessKeys() }
+        }
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { model.refreshBrightnessKeys() }
+        }
+    }
+
+    private func observeAccessibilityChanges() {
+        let model = model
+        DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
         ) { _ in
             MainActor.assumeIsolated { model.refreshBrightnessKeys() }
         }
