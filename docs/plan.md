@@ -147,7 +147,7 @@ A REQ split across tasks is met only when every listed part is done.
 
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
-| 6.1 | Panel: the permission line names the stale grant, so an already-enabled Screen Control is not a dead end (switch it off and on again, or reset it); tests and check 4.4 | 30 | app | todo |
+| 6.1 | Panel: the permission line names the stale grant, so an already-enabled Screen Control is not a dead end (switch it off and on again, or reset it); tests and check 4.4 | 30 | app | done |
 | 6.2 | Signing: a stable self-signed identity so macOS stops identifying the app by its binary hash and the Accessibility grant survives a rebuild; ADR 0003, project.yml for the app and the helper, manual check | 30 | infra | todo |
 
 ### Split requirements

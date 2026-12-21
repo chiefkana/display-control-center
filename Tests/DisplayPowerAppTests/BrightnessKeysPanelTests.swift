@@ -31,7 +31,16 @@ import Testing
     setup.model.launch()
 
     #expect(setup.model.brightnessKeysStatus == .needsPermission)
-    #expect(setup.model.brightnessKeysMessage == "Brightness keys need Accessibility permission. Allow Screen Control in System Settings > Privacy & Security > Accessibility.")
+    #expect(setup.model.brightnessKeysMessage == "Brightness keys need Accessibility permission. Allow Screen Control in System Settings > Privacy & Security > Accessibility. If it is already listed, switch it off and on again.")
+}
+
+@MainActor
+@Test func thePermissionLineNamesTheStaleGrantSoAnAlreadyEnabledAppIsNotADeadEnd() {
+    let setup = Setup(keysStatus: .needsPermission)
+
+    setup.model.launch()
+
+    #expect(setup.model.brightnessKeysMessage?.contains("If it is already listed, switch it off and on again.") == true)
 }
 
 @MainActor
