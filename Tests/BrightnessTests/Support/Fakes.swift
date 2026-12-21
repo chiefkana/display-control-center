@@ -16,6 +16,7 @@ final class FakeHardware: HardwareBrightness {
     var controllable: Set<DisplayID>
     var levels: [DisplayID: BrightnessLevel]
     var failure: PortFailure?
+    var failures: [DisplayID: Error] = [:]
     private(set) var commands: [Command] = []
 
     init(controllable: Set<DisplayID> = [], levels: [DisplayID: BrightnessLevel] = [:]) {
@@ -29,8 +30,31 @@ final class FakeHardware: HardwareBrightness {
 
     func set(_ level: BrightnessLevel, for id: DisplayID) throws {
         if let failure { throw failure }
+        if let failure = failures[id] { throw failure }
+        levels[id] = level
         commands.append(Command(level: level, id: id))
     }
+}
+
+final class FakeBrightnessClaims: BrightnessClaims {
+    private var claims: [DisplayID: BrightnessClaim]
+    private var ids: [DisplayID]
+    private(set) var remembered: [BrightnessClaim] = []
+
+    init(_ claims: [DisplayID: BrightnessClaim] = [:], order: [DisplayID]? = nil) {
+        self.claims = claims
+        ids = order ?? claims.keys.sorted { $0.rawValue < $1.rawValue }
+    }
+
+    func claim(for id: DisplayID) -> BrightnessClaim? { claims[id] }
+
+    func remember(_ claim: BrightnessClaim, for id: DisplayID) {
+        if claims[id] == nil { ids.append(id) }
+        claims[id] = claim
+        remembered.append(claim)
+    }
+
+    func claimedDisplayIDs() -> [DisplayID] { ids }
 }
 
 final class FakeDimmer: SoftwareDimmer {

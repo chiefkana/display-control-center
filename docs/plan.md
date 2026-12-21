@@ -124,7 +124,7 @@ A REQ split across tasks is met only when every listed part is done.
 
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
-| 5.1 | Domain `Brightness`: per-display `BrightnessClaim` (`own` and `app` levels), `ClaimedHardwareBrightness` capture on the first command and update on later ones, the launch rule (re-apply `app` when the display still holds `own`, otherwise adopt the display's level), `ReleaseHardwareBrightness` (quit commands `own`), and the `BrightnessClaims` port | 27 | domain | todo |
+| 5.1 | Domain `Brightness`: per-display `BrightnessClaim` (`own` and `app` levels), `ClaimedHardwareBrightness` capture on the first command and update on later ones, the launch rule (re-apply `app` when the display still holds `own`, otherwise adopt the display's level), `ReleaseHardwareBrightness` (quit commands `own`), and the `BrightnessClaims` port | 27 | domain | done |
 | 5.2 | Adapter and app: `UserDefaultsBrightnessClaims` keyed by display identity, capture wired into the hardware path, the launch rule on launch, wake, enable and display change, release in `shutdown()`, manual check | 27 | adapter+app | todo |
 
 ### Split requirements
@@ -138,5 +138,6 @@ A REQ split across tasks is met only when every listed part is done.
   - A brightness change made outside the app while it runs is released at quit like the app's own level: the app owns a display from the moment it takes it over, and it reads the display only on the events it already has. Known limit, documented in the check.
   - No release after a crash or SIGKILL: no quit path runs. This matches the current gamma behaviour (the crash hook covers display power only, REQ-11).
   - A display the app never changed has no record and is left alone, at quit and at launch.
+  - When the display's own level cannot be read at the first command, no record is made: there is no `own` to release, and recording the app's own level as `own` would make the release a silent no-op.
   - The command that releases is the same hardware path as the slider, so a DDC write stays asynchronous; a release that fails is ignored, like `RestoreDimming`.
 
