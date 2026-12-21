@@ -159,4 +159,19 @@ A REQ split across tasks is met only when every listed part is done.
 - **Decisions**
   - 6.1 changes the wording only: the prompt is still asked once, and the state is still refreshed on panel open and app activation. Check 4.4 gains the same explanation in its Known limits and a step that records how an existing grant behaves across a rebuild.
   - 6.2 is setup, not behaviour: once the identity is pinned, building needs the certificate (manual signing with a missing identity fails instead of falling back to ad-hoc), so the certificate is a one-time prerequisite. No test can assert a TCC grant, so the manual check is the verification, and it records which identity the build used.
+  - 6.2 waits on the one-time certificate (check 6.2 step 1, run by the user). Until it exists, `project.yml` stays unpinned and every build is ad-hoc, so a source change still invalidates the grant and the workaround in check 4.4's Known limits applies. Nothing else in the plan depends on it, and no other task is blocked.
+
+## Milestone 7 – Live Trust Refresh, Smooth Slider & Branding
+
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 7.1 | Accessibility live refresh: observe `NSWindow.didBecomeKeyNotification` (reliable on `MenuBarExtra` popover reopen) and `DistributedNotificationCenter` `com.apple.accessibility.api` (instant update when toggled in System Settings, no polling); composition guards and check 4.4 update | 26, 30 | app | todo |
+| 7.2 | Smooth panel slider: throttle only DDC-controlled displays (50 ms, REQ-21) while Main display and Software dimming drags send immediately, and prefer `DisplayServicesSetBrightnessSmooth` (falling back to `DisplayServicesSetBrightness`) on the Main display; tests and composition guard | 20, 21, 22, 26 | adapter+app | todo |
+| 7.3 | Branding, display name and hygiene: wire `docs/brand/icon-*.png` into `App/ScreenControl/Assets.xcassets/AppIcon.appiconset`, set `CFBundleDisplayName` to `Screen Control` and `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml` (keeping `display.2` in the menu bar), add `.DS_Store` to `.gitignore`, and pin the `UserDefaultsBrightnessClaims` `displays:` resolver in `BrightnessReleaseCompositionGuardTests` | 30, 40 | infra+app | todo |
+
+### Split requirements
+
+- **REQ-26, REQ-30 (7.1):** `MenuBarExtra(.window)` in an agent app (`LSUIElement = YES`) does not reliably re-fire SwiftUI `.onAppear` or `NSApplication.didBecomeActiveNotification` on reopen. Observing `NSWindow.didBecomeKeyNotification` and `DistributedNotificationCenter` `com.apple.accessibility.api` refreshes permission purely from system events with zero timers or polling.
+- **REQ-20, REQ-21, REQ-22 (7.2):** the 50 ms drag throttle is required only for External DDC displays (REQ-21). Passing a `shouldThrottle: (DisplayID) -> Bool` predicate (`{ ddc.isControllable($0) }` in composition) sends Main display and Software dimming slider drags immediately with zero scheduled work. On the Main display, `SystemDisplayServicesDriver` prefers `DisplayServicesSetBrightnessSmooth` and falls back to `DisplayServicesSetBrightness`.
+- **REQ-30, REQ-40 (7.3):** `CFBundleDisplayName = "Screen Control"` makes the app appear with a space in System Settings > Accessibility and Finder. `AppIcon` uses the retro CRT vector assets from `docs/brand/`; the menu bar stays `display.2`. Also closes the non-blocking guard observation from task 5.2 and ignores `.DS_Store`.
 
