@@ -286,3 +286,80 @@ import Testing
 
     #expect(setup.scheduler.scheduled.isEmpty)
 }
+
+@MainActor
+@Test func aBurstOfDragsOnAMainDisplaySendsEveryLevelImmediatelyWithoutSchedulingWork() {
+    let setup = Setup(controllable: [mainDisplay], throttled: [])
+
+    setup.adapter.drag(to: BrightnessLevel(0.2), on: mainDisplay)
+    setup.adapter.drag(to: BrightnessLevel(0.5), on: mainDisplay)
+    setup.adapter.drag(to: BrightnessLevel(0.8), on: mainDisplay)
+
+    #expect(setup.hardware.commands == [
+        Command(level: BrightnessLevel(0.2), id: mainDisplay),
+        Command(level: BrightnessLevel(0.5), id: mainDisplay),
+        Command(level: BrightnessLevel(0.8), id: mainDisplay),
+    ])
+    #expect(setup.scheduler.scheduled.isEmpty)
+}
+
+@MainActor
+@Test func aBurstOfDragsOnASoftwareDimmedDisplayAppliesEveryLevelImmediatelyWithoutSchedulingWork() {
+    let setup = Setup(controllable: [], throttled: [])
+
+    setup.adapter.drag(to: BrightnessLevel(0.2), on: dell)
+    setup.adapter.drag(to: BrightnessLevel(0.5), on: dell)
+    setup.adapter.drag(to: BrightnessLevel(0.8), on: dell)
+
+    #expect(setup.dimmer.commands == [
+        Command(level: BrightnessLevel(0.2), id: dell),
+        Command(level: BrightnessLevel(0.5), id: dell),
+        Command(level: BrightnessLevel(0.8), id: dell),
+    ])
+    #expect(setup.memory.level(for: dell) == BrightnessLevel(0.8))
+    #expect(setup.scheduler.scheduled.isEmpty)
+}
+
+@MainActor
+@Test func aMixedBurstSendsMainDisplayDragsImmediatelyWhileThrottlingAnExternalDisplay() {
+    let setup = Setup(controllable: [mainDisplay, dell], throttled: [dell])
+
+    setup.adapter.drag(to: BrightnessLevel(0.2), on: mainDisplay)
+    setup.adapter.drag(to: BrightnessLevel(0.3), on: dell)
+    setup.adapter.drag(to: BrightnessLevel(0.5), on: mainDisplay)
+    setup.adapter.drag(to: BrightnessLevel(0.6), on: dell)
+    setup.adapter.drag(to: BrightnessLevel(0.8), on: mainDisplay)
+    setup.adapter.drag(to: BrightnessLevel(0.9), on: dell)
+
+    #expect(setup.hardware.commands.filter { $0.id == mainDisplay } == [
+        Command(level: BrightnessLevel(0.2), id: mainDisplay),
+        Command(level: BrightnessLevel(0.5), id: mainDisplay),
+        Command(level: BrightnessLevel(0.8), id: mainDisplay),
+    ])
+    #expect(setup.hardware.commands.filter { $0.id == dell } == [
+        Command(level: BrightnessLevel(0.3), id: dell),
+    ])
+
+    setup.scheduler.advance(by: .milliseconds(49))
+    #expect(setup.hardware.commands.filter { $0.id == dell }.count == 1)
+    setup.scheduler.advance(by: .milliseconds(1))
+
+    #expect(setup.hardware.commands.filter { $0.id == dell } == [
+        Command(level: BrightnessLevel(0.3), id: dell),
+        Command(level: BrightnessLevel(0.9), id: dell),
+    ])
+    #expect(setup.hardware.commands.filter { $0.id == mainDisplay }.count == 3)
+}
+
+@MainActor
+@Test func aFailingDragOnAMainDisplayReportsTheFailureImmediately() {
+    let setup = Setup(controllable: [mainDisplay], throttled: [])
+    setup.adapter.drag(to: BrightnessLevel(0.2), on: mainDisplay)
+    setup.hardware.failure = PortFailure()
+
+    setup.adapter.drag(to: BrightnessLevel(0.8), on: mainDisplay)
+
+    #expect(setup.recorder.failures.map(\.id) == [mainDisplay])
+    #expect(setup.recorder.failures.first?.error as? PortFailure == PortFailure())
+    #expect(setup.scheduler.scheduled.isEmpty)
+}

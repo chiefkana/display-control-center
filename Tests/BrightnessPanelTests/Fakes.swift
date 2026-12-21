@@ -205,6 +205,7 @@ struct Setup {
 
     init(
         controllable: Set<DisplayID> = [],
+        throttled: Set<DisplayID>? = nil,
         levels: [DisplayID: BrightnessLevel] = [:],
         remembered: [DisplayID: BrightnessLevel] = [:],
         dimmed: [DisplayID] = []
@@ -215,6 +216,7 @@ struct Setup {
         dimmer.log = log
         prober.log = log
         let scheduler = scheduler
+        let throttledIDs = throttled ?? controllable
         adapter = BrightnessPanelAdapter(
             setBrightness: SetBrightness(hardware: hardware, dimmer: dimmer, memory: memory),
             currentBrightness: CurrentBrightness(hardware: hardware, memory: memory),
@@ -225,6 +227,7 @@ struct Setup {
             reapplyClaimedBrightness: ReapplyClaimedBrightness(hardware: hardware, claims: claims),
             prober: prober,
             scheduler: scheduler,
+            shouldThrottle: { throttledIDs.contains($0) },
             now: { scheduler.now })
         let recorder = recorder
         adapter.onFailure = { recorder.record($0, $1) }

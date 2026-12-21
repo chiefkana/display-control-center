@@ -8,7 +8,11 @@ private let repoRoot = URL(fileURLWithPath: #filePath)
 
 private func compositionSource() throws -> String {
     let url = repoRoot.appendingPathComponent("App/ScreenControl/AppComposition.swift")
-    return try String(contentsOf: url, encoding: .utf8)
+    let text = try String(contentsOf: url, encoding: .utf8)
+    return text
+        .split(separator: "\n", omittingEmptySubsequences: false)
+        .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+        .joined(separator: "\n")
 }
 
 private func shutdownBody(of source: String) -> String? {
@@ -16,6 +20,39 @@ private func shutdownBody(of source: String) -> String? {
     let rest = source[start.upperBound...]
     guard let end = rest.range(of: "\n    }\n") else { return String(rest) }
     return String(rest[..<end.lowerBound])
+}
+
+private func call(_ name: String, in source: String) -> String? {
+    guard let start = source.range(of: name + "(") else { return nil }
+    var depth = 0
+    var index = start.lowerBound
+    while index < source.endIndex {
+        let character = source[index]
+        if character == "(" { depth += 1 }
+        if character == ")" {
+            depth -= 1
+            if depth == 0 { return String(source[start.lowerBound...index]) }
+        }
+        index = source.index(after: index)
+    }
+    return nil
+}
+
+private func argument(_ label: String, in call: String) -> String? {
+    guard let match = call.range(of: label + ":") else { return nil }
+    var depth = 0
+    var value = ""
+    var index = match.upperBound
+    while index < call.endIndex {
+        let character = call[index]
+        let endsArgument = (character == "," || ")]}".contains(character)) && depth == 0
+        if endsArgument { break }
+        if "([{".contains(character) { depth += 1 }
+        if ")]}".contains(character) { depth -= 1 }
+        value.append(character)
+        index = call.index(after: index)
+    }
+    return value.trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 @Test func shutdownQuitsTheModelBeforeItRestoresTheDimming() throws {
@@ -36,4 +73,14 @@ private func shutdownBody(of source: String) -> String? {
 
     #expect(!source.contains("restoreGamma"))
     #expect(!source.contains("displayIDs().forEach"))
+}
+
+@Test func theCompositionThrottlesOnlyDDCControllableExternalDisplays() throws {
+    let source = try compositionSource()
+    let adapterCall = try #require(call("BrightnessPanelAdapter", in: source))
+    let predicate = try #require(argument("shouldThrottle", in: adapterCall))
+
+    #expect(predicate.contains("ddc.isControllable"))
+    #expect(!predicate.contains("hardware.isControllable"))
+    #expect(!predicate.contains("main.isControllable"))
 }

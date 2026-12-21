@@ -15,6 +15,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
     private let reapplyClaim: ReapplyClaimedBrightness
     private let prober: DisplayProbing
     private let scheduler: BrightnessScheduler
+    private let shouldThrottle: @MainActor (DisplayID) -> Bool
     private let now: @MainActor () -> ContinuousClock.Instant
     private lazy var throttle = DragThrottle(scheduler: scheduler, now: now) { [weak self] level, id in
         self?.send(level, to: id)
@@ -30,6 +31,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
         reapplyClaimedBrightness: ReapplyClaimedBrightness,
         prober: DisplayProbing,
         scheduler: BrightnessScheduler,
+        shouldThrottle: @escaping @MainActor (DisplayID) -> Bool = { _ in true },
         now: @escaping @MainActor () -> ContinuousClock.Instant = { .now }
     ) {
         self.setBrightness = setBrightness
@@ -41,6 +43,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
         self.reapplyClaim = reapplyClaimedBrightness
         self.prober = prober
         self.scheduler = scheduler
+        self.shouldThrottle = shouldThrottle
         self.now = now
     }
 
@@ -49,7 +52,11 @@ public final class BrightnessPanelAdapter: PanelBrightness {
     }
 
     public func drag(to level: BrightnessLevel, on id: DisplayID) {
-        throttle.drag(to: level, on: id)
+        if shouldThrottle(id) {
+            throttle.drag(to: level, on: id)
+        } else {
+            send(level, to: id)
+        }
     }
 
     public func reapplyDimming() throws {

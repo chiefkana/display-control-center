@@ -110,7 +110,8 @@ final class AppComposition {
             reapply: ReapplyDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory),
             reapplyClaimedBrightness: ReapplyClaimedBrightness(hardware: hardware, claims: claims),
             prober: DDCProber(ddc: ddc),
-            scheduler: TaskBrightnessScheduler())
+            scheduler: TaskBrightnessScheduler(),
+            shouldThrottle: { ddc.isControllable($0) })
         relay.adapter = adapter
         return BrightnessParts(
             adapter: adapter, set: set, current: current,
