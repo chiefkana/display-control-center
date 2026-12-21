@@ -120,3 +120,23 @@ A REQ split across tasks is met only when every listed part is done.
 - **Decision (4.1, refined in 4.4):** a failure known at press time (hardware or gamma error) consumes the key, shows no indicator and no message. A DDC write is asynchronous, so a later write failure still reaches the panel's brightness message. Revoked Accessibility is noticed on the next panel open or app activation: the tap is removed and the panel shows the permission line again.
 - **REQ-26:** the event tap is event driven; no timers, and the indicator hides through one scheduled work that exists only while it is visible.
 
+## Milestone 5 – Brightness release on quit
+
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 5.1 | Domain `Brightness`: per-display `BrightnessClaim` (`own` and `app` levels), `ClaimedHardwareBrightness` capture on the first command and update on later ones, the launch rule (re-apply `app` when the display still holds `own`, otherwise adopt the display's level), `ReleaseHardwareBrightness` (quit commands `own`), and the `BrightnessClaims` port | 27 | domain | todo |
+| 5.2 | Adapter and app: `UserDefaultsBrightnessClaims` keyed by display identity, capture wired into the hardware path, the launch rule on launch, wake, enable and display change, release in `shutdown()`, manual check | 27 | adapter+app | todo |
+
+### Split requirements
+
+- **REQ-27**
+  - 5.1: the record, the capture rule, the launch rule and the release rule, tested through fakes.
+  - 5.2: the persistent store, the model and composition wiring, and the manual check.
+- **Decisions**
+  - The release covers Hardware brightness; Software dimming is already released by resetting the gamma transfer (check 3.7). Hardware brightness is the display's own value, so the app needs a record of it; Software dimming exists only because the app made it, so its memory stays authoritative (REQ-24).
+  - The record compares levels within 0.01, one DDC step: float noise and DDC quantisation must not read as a change by someone else, and every key step (1/64 at the finest) reads as one.
+  - A brightness change made outside the app while it runs is released at quit like the app's own level: the app owns a display from the moment it takes it over, and it reads the display only on the events it already has. Known limit, documented in the check.
+  - No release after a crash or SIGKILL: no quit path runs. This matches the current gamma behaviour (the crash hook covers display power only, REQ-11).
+  - A display the app never changed has no record and is left alone, at quit and at launch.
+  - The command that releases is the same hardware path as the slider, so a DDC write stays asynchronous; a release that fails is ignored, like `RestoreDimming`.
+

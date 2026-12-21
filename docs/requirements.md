@@ -95,6 +95,13 @@ A Disabled display's slider is shown greyed out and cannot be changed.
 **REQ-26 Idle cost**
 When idle, the app does no polling and uses near 0% CPU.
 
+**REQ-27 Brightness released on quit**
+The app leaves no brightness change behind while it is not running.
+*Accepts when:*
+- Quitting returns every display the app changed to the brightness it had when the app took it over, the Main display included.
+- Relaunching the app brings back the level the app last set, on a display that still holds the level the app left it at.
+- A display whose brightness was changed while the app was not running keeps that level: the app adopts it and never puts its own level back over it.
+
 ## Brightness Keys
 
 **REQ-30 Key takeover**
