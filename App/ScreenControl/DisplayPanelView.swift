@@ -23,6 +23,9 @@ struct DisplayPanelView: View {
             if let message = model.watchdogMessage {
                 Text(message).foregroundStyle(.red)
             }
+            if let message = model.brightnessKeysMessage {
+                Text(message).foregroundStyle(.red)
+            }
             Divider()
             Toggle(
                 "Launch at login",
@@ -36,6 +39,9 @@ struct DisplayPanelView: View {
         }
         .padding()
         .frame(minWidth: 320)
-        .onAppear { model.refresh() }
+        .onAppear {
+            model.refresh()
+            model.refreshBrightnessKeys()
+        }
     }
 }

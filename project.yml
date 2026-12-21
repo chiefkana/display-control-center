@@ -22,6 +22,10 @@ targets:
       - package: ScreenControl
         product: BrightnessAdapters
       - package: ScreenControl
+        product: BrightnessKeys
+      - package: ScreenControl
+        product: BrightnessKeysAdapters
+      - package: ScreenControl
         product: BrightnessPanel
       - package: ScreenControl
         product: DisplayKernel

@@ -16,7 +16,20 @@ public final class DisplayPanelModel {
     public private(set) var brightnessMessage: String?
     public private(set) var isLaunchAtLoginEnabled = false
     public private(set) var launchAtLoginRevision = 0
+    public private(set) var brightnessKeysStatus: BrightnessKeyStatus = .stopped
 
+    public var brightnessKeysMessage: String? {
+        switch brightnessKeysStatus {
+        case .needsPermission:
+            "Brightness keys need Accessibility permission. Allow Screen Control in System Settings > Privacy & Security > Accessibility."
+        case .failed:
+            "Brightness keys could not start."
+        case .stopped, .running:
+            nil
+        }
+    }
+
+    @ObservationIgnored private let brightnessKeys: BrightnessKeyService
     @ObservationIgnored private let launchAtLogin: LaunchAtLogin
     @ObservationIgnored private let watchdogRegistration: WatchdogRegistration
     @ObservationIgnored private let list: DisplayList
@@ -34,8 +47,9 @@ public final class DisplayPanelModel {
     public init(
         list: DisplayList, disable: DisableDisplay, enable: EnableDisplay, restoreAll: RestoreAllDisplays,
         handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler, launchAtLogin: LaunchAtLogin,
-        watchdogRegistration: WatchdogRegistration, brightness: PanelBrightness
+        watchdogRegistration: WatchdogRegistration, brightness: PanelBrightness, brightnessKeys: BrightnessKeyService
     ) {
+        self.brightnessKeys = brightnessKeys
         self.brightness = brightness
         self.watchdogRegistration = watchdogRegistration
         self.launchAtLogin = launchAtLogin
@@ -66,6 +80,13 @@ public final class DisplayPanelModel {
         reapplyDimming()
         registerWatchdog()
         requestProbe()
+        brightnessKeys.start()
+        mirrorBrightnessKeys()
+    }
+
+    public func refreshBrightnessKeys() {
+        brightnessKeys.refresh()
+        mirrorBrightnessKeys()
     }
 
     public func setBrightness(_ level: Double, for id: DisplayID) {
@@ -78,6 +99,10 @@ public final class DisplayPanelModel {
 
     public func quit() {
         cancelRetry()
+        if brightnessKeysStatus != .stopped {
+            brightnessKeys.stop()
+        }
+        mirrorBrightnessKeys()
         restoreEverything()
     }
 
@@ -105,6 +130,10 @@ public final class DisplayPanelModel {
     public func didWake() {
         isAsleep = false
         displaysChanged()
+    }
+
+    private func mirrorBrightnessKeys() {
+        brightnessKeysStatus = brightnessKeys.status
     }
 
     private func restoreEverything() {

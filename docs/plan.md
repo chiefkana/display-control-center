@@ -109,7 +109,7 @@ A REQ split across tasks is met only when every listed part is done.
 | 4.1 | Domain `BrightnessKeys`: `KeyStep` (1/16, Option+Shift 1/64), `HandleBrightnessKey` (display under the cursor, skip Disabled displays, step the current level, set it, show the indicator, report whether the key was consumed) | 30, 31, 32, 33 | domain | done |
 | 4.2 | Adapter: media key event tap (brightness up and down), Accessibility permission check and prompt, cursor-to-display lookup | 30 | adapter | done |
 | 4.3 | Adapter: on-screen indicator overlay on the affected display | 32 | adapter | done |
-| 4.4 | App: permission state and prompt line in the panel (refreshed on panel open and app activation, never polled), composition (the app runs as an agent app; the indicator scheduler is `TaskBrightnessScheduler` from the composition root), end-to-end manual check | 30–33 | app | todo |
+| 4.4 | App: permission state and prompt line in the panel (refreshed on panel open and app activation, never polled), composition (the app runs as an agent app; the indicator scheduler is `TaskBrightnessScheduler` from the composition root), end-to-end manual check | 30–33 | app | done |
 
 ### Split requirements
 
@@ -117,6 +117,6 @@ A REQ split across tasks is met only when every listed part is done.
 - **REQ-31:** 4.1 steps of 1/16 and 1/64 with Option+Shift; 4.2 reads the modifier flags from the event.
 - **REQ-32:** 4.1 asks the indicator port to show the new level on the affected display; 4.3 draws it.
 - **REQ-33:** 4.1 never changes a Disabled display and lets the key through; 4.4 has the manual check.
-- **Decision (4.1):** a failed brightness change consumes the key, shows no indicator, and is not reported; 4.4 may add a failure hook.
+- **Decision (4.1, refined in 4.4):** a failure known at press time (hardware or gamma error) consumes the key, shows no indicator and no message. A DDC write is asynchronous, so a later write failure still reaches the panel's brightness message. Revoked Accessibility is noticed on the next panel open or app activation: the tap is removed and the panel shows the permission line again.
 - **REQ-26:** the event tap is event driven; no timers, and the indicator hides through one scheduled work that exists only while it is visible.
 

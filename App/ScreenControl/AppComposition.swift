@@ -1,6 +1,8 @@
 import AppKit
 import Brightness
 import BrightnessAdapters
+import BrightnessKeys
+import BrightnessKeysAdapters
 import BrightnessPanel
 import CoreGraphics
 import DisplayKernel
@@ -9,6 +11,14 @@ import DisplayPowerAdapters
 import DisplayPowerApp
 import SafetyNet
 import SafetyNetAdapters
+
+@MainActor
+private struct BrightnessParts {
+    let adapter: BrightnessPanelAdapter
+    let set: SetBrightness
+    let current: CurrentBrightness
+    let restoreDimming: RestoreDimming
+}
 
 @MainActor
 final class AppComposition {
@@ -29,6 +39,7 @@ final class AppComposition {
         let powerSwitch = SkyLightPowerSwitch()
         let list = DisplayList(catalog: SystemDisplayCatalog(), memory: memory)
         let brightness = Self.makeBrightness(list: list)
+        let keys = Self.makeBrightnessKeys(list: list, brightness: brightness)
         let model = DisplayPanelModel(
             list: list,
             disable: DisableDisplay(list: list, memory: memory, powerSwitch: powerSwitch),
@@ -39,7 +50,8 @@ final class AppComposition {
             scheduler: TaskRetryScheduler(),
             launchAtLogin: SMAppServiceLaunchAtLogin(),
             watchdogRegistration: SMAppServiceWatchdogRegistration(),
-            brightness: brightness.adapter)
+            brightness: brightness.adapter,
+            brightnessKeys: keys)
         restoreDimming = brightness.restoreDimming
         self.model = model
         mainWindow = MainWindow(model: model)
@@ -57,6 +69,7 @@ final class AppComposition {
         heartbeat.start()
         changeEvents.start()
         observeSleep()
+        observeActivation()
     }
 
     func shutdown() {
@@ -69,7 +82,7 @@ final class AppComposition {
         restoreDimming()
     }
 
-    private static func makeBrightness(list: DisplayList) -> (adapter: BrightnessPanelAdapter, restoreDimming: RestoreDimming) {
+    private static func makeBrightness(list: DisplayList) -> BrightnessParts {
         let relay = BrightnessFailureRelay()
         let main = DisplayServicesBrightness(isMainDisplay: { CGDisplayIsBuiltin($0.rawValue) != 0 })
         let ddc = DDCBrightness(onWriteFailure: { id, error in relay.report(error, for: id) })
@@ -77,9 +90,11 @@ final class AppComposition {
         let dimmer = GammaSoftwareDimmer()
         let memory = UserDefaultsDimmingMemory(defaults: .standard, key: DisplayIdentityKey().key(for:))
         let displays = EnabledDisplays(entries: { list.entries() })
+        let set = SetBrightness(hardware: hardware, dimmer: dimmer, memory: memory)
+        let current = CurrentBrightness(hardware: hardware, memory: memory)
         let adapter = BrightnessPanelAdapter(
-            setBrightness: SetBrightness(hardware: hardware, dimmer: dimmer, memory: memory),
-            currentBrightness: CurrentBrightness(hardware: hardware, memory: memory),
+            setBrightness: set,
+            currentBrightness: current,
             hardware: hardware,
             dimmer: dimmer,
             memory: memory,
@@ -87,13 +102,38 @@ final class AppComposition {
             prober: DDCProber(ddc: ddc),
             scheduler: TaskBrightnessScheduler())
         relay.adapter = adapter
-        return (adapter, RestoreDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory))
+        return BrightnessParts(
+            adapter: adapter, set: set, current: current,
+            restoreDimming: RestoreDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory))
+    }
+
+    private static func makeBrightnessKeys(list: DisplayList, brightness: BrightnessParts) -> BrightnessKeysGlue {
+        let handle = HandleBrightnessKey(
+            cursor: ScreenCursorDisplays(),
+            states: ListDisplayStates(entries: { list.entries() }),
+            current: brightness.current,
+            set: brightness.set,
+            indicator: IndicatorPresenter(window: ScreenIndicatorWindowing(frames: ScreenDisplayFrames()), scheduler: TaskBrightnessScheduler()))
+        let controller = BrightnessKeyTapController(
+            permission: SystemAccessibilityPermission(),
+            installer: CGEventTapInstaller(),
+            handle: { handle($0) })
+        return BrightnessKeysGlue(controller: controller)
     }
 
     private func installCrashHook() {
         let enabler = crashSafeEnabler
         enabler.prepare()
         CrashHook(installer: SigactionSignalInstaller(), restore: enabler.enableAll).install()
+    }
+
+    private func observeActivation() {
+        let model = model
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { model.refreshBrightnessKeys() }
+        }
     }
 
     private func observeSleep() {

@@ -179,7 +179,8 @@ private let hardwareHalf = BrightnessReading(level: BrightnessLevel(0.5), mode: 
 
     setup.model.launch()
 
-    #expect(setup.log.events == ["enable", "reapply", "register"])
+    #expect(setup.log.events.filter { !$0.hasPrefix("keys.") } == ["enable", "reapply", "register"])
+    #expect(setup.log.events.last == "keys.start")
 }
 
 @MainActor

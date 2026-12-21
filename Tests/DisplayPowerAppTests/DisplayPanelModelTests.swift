@@ -322,7 +322,8 @@ import Testing
 
     setup.model.launch()
 
-    #expect(setup.log.events == ["enable", "register"])
+    #expect(setup.log.events.filter { !$0.hasPrefix("keys.") } == ["enable", "register"])
+    #expect(setup.log.events.last == "keys.start")
 }
 
 @MainActor

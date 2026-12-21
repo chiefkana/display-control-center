@@ -53,6 +53,8 @@ final class EventLog {
     private(set) var events: [String] = []
 
     func record(_ event: String) { events.append(event) }
+
+    func clear() { events = [] }
 }
 
 struct RegistrationFailure: LocalizedError {
@@ -153,6 +155,43 @@ final class FakeLaunchAtLogin: LaunchAtLogin {
 }
 
 @MainActor
+final class FakeBrightnessKeyService: BrightnessKeyService {
+    var status: BrightnessKeyStatus
+    var grantsOnRefresh = false
+    var revokesOnRefresh = false
+    private(set) var startCount = 0
+    private(set) var refreshCount = 0
+    private(set) var stopCount = 0
+    private let log: EventLog
+
+    init(status: BrightnessKeyStatus, log: EventLog) {
+        self.status = status
+        self.log = log
+    }
+
+    func start() {
+        startCount += 1
+        log.record("keys.start")
+    }
+
+    func refresh() {
+        refreshCount += 1
+        if grantsOnRefresh, status == .needsPermission {
+            status = .running
+        }
+        if revokesOnRefresh, status == .running {
+            status = .needsPermission
+        }
+    }
+
+    func stop() {
+        stopCount += 1
+        log.record("keys.stop")
+        status = .stopped
+    }
+}
+
+@MainActor
 struct Setup {
     let catalog: FakeCatalog
     let memory: FakeMemory
@@ -162,11 +201,13 @@ struct Setup {
     let log = EventLog()
     let brightness = FakePanelBrightness()
     let watchdogRegistration: FakeWatchdogRegistration
+    let brightnessKeys: FakeBrightnessKeyService
     let model: DisplayPanelModel
 
-    init(connected: [ConnectedDisplay] = [main], disabled: [DisplayID] = []) {
+    init(connected: [ConnectedDisplay] = [main], disabled: [DisplayID] = [], keysStatus: BrightnessKeyStatus = .running) {
         catalog = FakeCatalog(connected)
         watchdogRegistration = FakeWatchdogRegistration(log: log)
+        brightnessKeys = FakeBrightnessKeyService(status: keysStatus, log: log)
         powerSwitch.log = log
         memory = FakeMemory(disabled: disabled)
         let list = DisplayList(catalog: catalog, memory: memory)
@@ -180,7 +221,8 @@ struct Setup {
             scheduler: scheduler,
             launchAtLogin: launchAtLogin,
             watchdogRegistration: watchdogRegistration,
-            brightness: brightness)
+            brightness: brightness,
+            brightnessKeys: brightnessKeys)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }

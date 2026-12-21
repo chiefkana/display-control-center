@@ -51,14 +51,25 @@ public final class BrightnessKeyTapController {
     }
 
     public func refresh() {
-        guard state == .needsPermission || state == .failed, permission.isTrusted else { return }
-        install()
+        switch (state, permission.isTrusted) {
+        case (.running, false):
+            tearDown()
+            state = .needsPermission
+        case (.needsPermission, true), (.failed, true):
+            install()
+        default:
+            return
+        }
     }
 
     public func stop() {
+        tearDown()
+        state = .stopped
+    }
+
+    private func tearDown() {
         installer.remove()
         tracker = ConsumedKeyTracker()
-        state = .stopped
     }
 
     private func install() {

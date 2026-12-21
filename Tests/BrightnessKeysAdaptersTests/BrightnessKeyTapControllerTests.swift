@@ -104,6 +104,48 @@ private final class Harness {
 }
 
 @MainActor
+@Test func aRevokedPermissionWhileRunningRemovesTheTapAndReportsNeedsPermissionWithoutPrompting() {
+    let harness = Harness(trusted: true)
+    harness.controller.start()
+
+    harness.permission.isTrusted = false
+    harness.controller.refresh()
+
+    #expect(harness.installer.removeCount == 1)
+    #expect(harness.permission.promptCount == 0)
+    #expect(harness.controller.state == .needsPermission)
+}
+
+@MainActor
+@Test func regrantingPermissionAfterARevokeInstallsTheTapAgainWithoutPrompting() {
+    let harness = Harness(trusted: true)
+    harness.controller.start()
+    harness.permission.isTrusted = false
+    harness.controller.refresh()
+
+    harness.permission.isTrusted = true
+    harness.controller.refresh()
+
+    #expect(harness.installer.installCount == 2)
+    #expect(harness.installer.removeCount == 1)
+    #expect(harness.permission.promptCount == 0)
+    #expect(harness.controller.state == .running)
+}
+
+@MainActor
+@Test func aRunningTapWithPermissionStillTrustedIsLeftAloneByRefresh() {
+    let harness = Harness(trusted: true)
+    harness.controller.start()
+
+    harness.controller.refresh()
+    harness.controller.refresh()
+
+    #expect(harness.installer.installCount == 1)
+    #expect(harness.installer.removeCount == 0)
+    #expect(harness.controller.state == .running)
+}
+
+@MainActor
 @Test func stopRemovesTheTapAndReturnsToStopped() {
     let harness = Harness(trusted: true)
     harness.controller.start()
