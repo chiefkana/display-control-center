@@ -41,6 +41,7 @@ public final class DisplayPanelModel {
     @ObservationIgnored private let brightness: PanelBrightness
     @ObservationIgnored private var runningRetry: ScheduledRetry?
     @ObservationIgnored private var isAsleep = false
+    @ObservationIgnored private var hasQuit = false
     @ObservationIgnored private var probeTask: Task<Void, Never>?
     @ObservationIgnored private var pendingProbe: [DisplayID]?
 
@@ -98,6 +99,7 @@ public final class DisplayPanelModel {
     }
 
     public func quit() {
+        hasQuit = true
         cancelRetry()
         if brightnessKeysStatus != .stopped {
             brightnessKeys.stop()
@@ -173,6 +175,11 @@ public final class DisplayPanelModel {
         show(error: failure)
     }
 
+    private func reapplyClaimedBrightness() {
+        guard let failure = caughtError(from: brightness.reapplyClaimedBrightness), errorMessage == nil else { return }
+        show(error: failure)
+    }
+
     private func requestProbe() {
         pendingProbe = rows.filter { $0.tag == .external && $0.state == .enabled }.map(\.id)
         guard probeTask == nil else { return }
@@ -186,6 +193,8 @@ public final class DisplayPanelModel {
             refresh()
         }
         probeTask = nil
+        guard !isAsleep, !hasQuit else { return }
+        reapplyClaimedBrightness()
     }
 
     private func cancelRetry() {

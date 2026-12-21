@@ -26,7 +26,7 @@ public final class ReapplyClaimedBrightness {
         guard let claim = claims.claim(for: id), let level = hardware.level(of: id) else { return }
         if abs(level.value - claim.own.value) <= 0.01 {
             try hardware.set(claim.app, for: id)
-        } else {
+        } else if abs(level.value - claim.app.value) > 0.01 {
             claims.remember(BrightnessClaim(own: level, app: level), for: id)
         }
     }

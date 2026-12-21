@@ -18,6 +18,7 @@ private struct BrightnessParts {
     let set: SetBrightness
     let current: CurrentBrightness
     let restoreDimming: RestoreDimming
+    let releaseHardwareBrightness: ReleaseHardwareBrightness
 }
 
 @MainActor
@@ -31,6 +32,7 @@ final class AppComposition {
     private let heartbeat: Heartbeat
     private let crashSafeEnabler = CrashSafeDisplayEnabler()
     private let restoreDimming: RestoreDimming
+    private let releaseHardwareBrightness: ReleaseHardwareBrightness
     private var isShutDown = false
     private lazy var quitHooks = QuitHooks { [weak self] in self?.shutdown() }
 
@@ -53,6 +55,7 @@ final class AppComposition {
             brightness: brightness.adapter,
             brightnessKeys: keys)
         restoreDimming = brightness.restoreDimming
+        releaseHardwareBrightness = brightness.releaseHardwareBrightness
         self.model = model
         mainWindow = MainWindow(model: model)
         changeEvents = DisplayChangeEvents { model.displaysChanged() }
@@ -80,6 +83,7 @@ final class AppComposition {
         model.quit()
         // Quit comes first so a dimming failure can never delay re-enabling displays.
         restoreDimming()
+        releaseHardwareBrightness()
     }
 
     private static func makeBrightness(list: DisplayList) -> BrightnessParts {
@@ -89,9 +93,13 @@ final class AppComposition {
         let hardware = RoutedHardwareBrightness(main: main, external: ddc)
         let dimmer = GammaSoftwareDimmer()
         let memory = UserDefaultsDimmingMemory(defaults: .standard, key: DisplayIdentityKey().key(for:))
+        let claims = UserDefaultsBrightnessClaims(defaults: .standard, key: DisplayIdentityKey().key(for:)) {
+            list.entries().map(\.display.id)
+        }
         let displays = EnabledDisplays(entries: { list.entries() })
-        let set = SetBrightness(hardware: hardware, dimmer: dimmer, memory: memory)
-        let current = CurrentBrightness(hardware: hardware, memory: memory)
+        let claimed = ClaimedHardwareBrightness(hardware: hardware, claims: claims)
+        let set = SetBrightness(hardware: claimed, dimmer: dimmer, memory: memory)
+        let current = CurrentBrightness(hardware: claimed, memory: memory)
         let adapter = BrightnessPanelAdapter(
             setBrightness: set,
             currentBrightness: current,
@@ -99,12 +107,14 @@ final class AppComposition {
             dimmer: dimmer,
             memory: memory,
             reapply: ReapplyDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory),
+            reapplyClaimedBrightness: ReapplyClaimedBrightness(hardware: hardware, claims: claims),
             prober: DDCProber(ddc: ddc),
             scheduler: TaskBrightnessScheduler())
         relay.adapter = adapter
         return BrightnessParts(
             adapter: adapter, set: set, current: current,
-            restoreDimming: RestoreDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory))
+            restoreDimming: RestoreDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory),
+            releaseHardwareBrightness: ReleaseHardwareBrightness(hardware: hardware, claims: claims))
     }
 
     private static func makeBrightnessKeys(list: DisplayList, brightness: BrightnessParts) -> BrightnessKeysGlue {

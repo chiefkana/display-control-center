@@ -125,7 +125,7 @@ A REQ split across tasks is met only when every listed part is done.
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
 | 5.1 | Domain `Brightness`: per-display `BrightnessClaim` (`own` and `app` levels), `ClaimedHardwareBrightness` capture on the first command and update on later ones, the launch rule (re-apply `app` when the display still holds `own`, otherwise adopt the display's level), `ReleaseHardwareBrightness` (quit commands `own`), and the `BrightnessClaims` port | 27 | domain | done |
-| 5.2 | Adapter and app: `UserDefaultsBrightnessClaims` keyed by display identity, capture wired into the hardware path, the launch rule on launch, wake, enable and display change, release in `shutdown()`, manual check | 27 | adapter+app | todo |
+| 5.2 | Adapter and app: `UserDefaultsBrightnessClaims` keyed by display identity and resolving to the displays the app currently sees, capture wired into the hardware path, the launch rule after every probe cycle while awake (launch, wake, enable, display change all lead there), release in `shutdown()`, manual check | 27 | adapter+app | done |
 
 ### Split requirements
 
@@ -135,9 +135,11 @@ A REQ split across tasks is met only when every listed part is done.
 - **Decisions**
   - The release covers Hardware brightness; Software dimming is already released by resetting the gamma transfer (check 3.7). Hardware brightness is the display's own value, so the app needs a record of it; Software dimming exists only because the app made it, so its memory stays authoritative (REQ-24).
   - The record compares levels within 0.01, one DDC step: float noise and DDC quantisation must not read as a change by someone else, and every key step (1/64 at the finest) reads as one.
-  - A brightness change made outside the app while it runs is released at quit like the app's own level: the app owns a display from the moment it takes it over, and it reads the display only on the events it already has. Known limit, documented in the check.
+  - A brightness change made outside the app while it runs is released at quit like the app's own level: the app owns a display from the moment it takes it over, and it reads the display only on the events it already has. A display change, wake or enable that follows the external change makes the app adopt it instead. Known limit, documented in the check.
   - No release after a crash or SIGKILL: no quit path runs. This matches the current gamma behaviour (the crash hook covers display power only, REQ-11).
   - A display the app never changed has no record and is left alone, at quit and at launch.
   - When the display's own level cannot be read at the first command, no record is made: there is no `own` to release, and recording the app's own level as `own` would make the release a silent no-op.
   - The command that releases is the same hardware path as the slider, so a DDC write stays asynchronous; a release that fails is ignored, like `RestoreDimming`.
+  - The launch rule runs after every probe cycle **while awake** (a probe that finishes after sleep began is dropped, and the wake probe runs the rule), because a DDC display cannot be read before its probe: at launch, and again on wake, enable and display change. It must therefore be safe to run more than once: a display that holds the app's level keeps its record untouched, and only a level that is neither `own` nor `app` (a change by someone else) is adopted. Keeping the record for the app's own level is also what makes the release work after a crash, where no release ran and the display is still at `app`.
+  - A claim is keyed by display identity, and `claimedDisplayIDs()` resolves those keys against the displays the app currently sees, so a display that comes back on a new display id is still found (REQ-24 needs the same for Software dimming). A claim for a display that is not connected is kept but not enumerated: there is nothing to read or set.
 

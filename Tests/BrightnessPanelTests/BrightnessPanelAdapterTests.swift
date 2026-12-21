@@ -130,6 +130,27 @@ import Testing
 }
 
 @MainActor
+@Test func reapplyingClaimedBrightnessCommandsTheClaimedDisplayItsAppLevel() throws {
+    let setup = Setup(levels: [dell: BrightnessLevel(0.4)])
+    setup.claims.remember(BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7)), for: dell)
+
+    try setup.adapter.reapplyClaimedBrightness()
+
+    #expect(setup.hardware.commands == [Command(level: BrightnessLevel(0.7), id: dell)])
+}
+
+@MainActor
+@Test func reapplyingClaimedBrightnessPropagatesTheReapplyError() {
+    let setup = Setup(levels: [dell: BrightnessLevel(0.4)])
+    setup.claims.remember(BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7)), for: dell)
+    setup.hardware.failure = PortFailure()
+
+    #expect(throws: PortFailure()) {
+        try setup.adapter.reapplyClaimedBrightness()
+    }
+}
+
+@MainActor
 @Test func reportingAFailureForwardsItToOnFailure() {
     let setup = Setup()
 

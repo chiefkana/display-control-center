@@ -178,6 +178,63 @@ private struct Setup {
 }
 
 @MainActor
+@Test func aDisplayStillHoldingTheAppsLevelIsLeftUntouchedAndCommandsNothing() throws {
+    let setup = Setup(
+        levels: [dell: BrightnessLevel(0.7)],
+        claims: [dell: BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7))])
+
+    try setup.reapply()
+
+    #expect(setup.hardware.commands.isEmpty)
+    #expect(setup.claims.remembered.isEmpty)
+    #expect(
+        setup.claims.claim(for: dell)
+            == BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7)))
+}
+
+@MainActor
+@Test func aDisplayWithinOneHundredthOfTheAppsLevelCountsAsHoldingIt() throws {
+    let setup = Setup(
+        levels: [dell: BrightnessLevel(0.705)],
+        claims: [dell: BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7))])
+
+    try setup.reapply()
+
+    #expect(setup.hardware.commands.isEmpty)
+    #expect(setup.claims.remembered.isEmpty)
+}
+
+@MainActor
+@Test func runningTheRuleTwiceCommandsTheLevelOnlyOnceAndKeepsTheRecord() throws {
+    let setup = Setup(
+        levels: [dell: BrightnessLevel(0.4)],
+        claims: [dell: BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7))])
+
+    try setup.reapply()
+    try setup.reapply()
+
+    #expect(setup.hardware.commands == [Command(level: BrightnessLevel(0.7), id: dell)])
+    #expect(setup.claims.remembered.isEmpty)
+    #expect(
+        setup.claims.claim(for: dell)
+            == BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7)))
+}
+
+@MainActor
+@Test func aDisplayStillAtTheAppsLevelAfterACrashIsKeptAndReleasedToItsOwnLevel() throws {
+    let setup = Setup(
+        levels: [dell: BrightnessLevel(0.7)],
+        claims: [dell: BrightnessClaim(own: BrightnessLevel(0.4), app: BrightnessLevel(0.7))])
+    let release = ReleaseHardwareBrightness(hardware: setup.hardware, claims: setup.claims)
+
+    try setup.reapply()
+    release()
+
+    #expect(
+        setup.hardware.commands == [Command(level: BrightnessLevel(0.4), id: dell)])
+}
+
+@MainActor
 @Test func hardwareFailureOnOneClaimedDisplayDoesNotStopTheOthers() {
     let setup = Setup(
         levels: [dell: BrightnessLevel(0.4), lg: BrightnessLevel(0.7)],

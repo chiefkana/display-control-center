@@ -12,6 +12,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
     private let dimmer: SoftwareDimmer
     private let memory: DimmingMemory
     private let reapply: ReapplyDimming
+    private let reapplyClaim: ReapplyClaimedBrightness
     private let prober: DisplayProbing
     private let scheduler: BrightnessScheduler
     private let now: @MainActor () -> ContinuousClock.Instant
@@ -26,6 +27,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
         dimmer: SoftwareDimmer,
         memory: DimmingMemory,
         reapply: ReapplyDimming,
+        reapplyClaimedBrightness: ReapplyClaimedBrightness,
         prober: DisplayProbing,
         scheduler: BrightnessScheduler,
         now: @escaping @MainActor () -> ContinuousClock.Instant = { .now }
@@ -36,6 +38,7 @@ public final class BrightnessPanelAdapter: PanelBrightness {
         self.dimmer = dimmer
         self.memory = memory
         self.reapply = reapply
+        self.reapplyClaim = reapplyClaimedBrightness
         self.prober = prober
         self.scheduler = scheduler
         self.now = now
@@ -51,6 +54,10 @@ public final class BrightnessPanelAdapter: PanelBrightness {
 
     public func reapplyDimming() throws {
         try reapply()
+    }
+
+    public func reapplyClaimedBrightness() throws {
+        try reapplyClaim()
     }
 
     public func reportFailure(_ error: Error, for id: DisplayID) {

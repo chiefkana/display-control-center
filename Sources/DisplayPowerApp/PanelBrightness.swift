@@ -8,5 +8,6 @@ public protocol PanelBrightness: AnyObject {
     func reading(for id: DisplayID) -> BrightnessReading
     func drag(to level: BrightnessLevel, on id: DisplayID)
     func reapplyDimming() throws
+    func reapplyClaimedBrightness() throws
     func probe(_ ids: [DisplayID]) async
 }

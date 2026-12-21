@@ -240,6 +240,10 @@ struct ReapplyFailure: LocalizedError {
     var errorDescription: String? { "Dimming could not be reapplied" }
 }
 
+struct ClaimReapplyFailure: LocalizedError {
+    var errorDescription: String? { "Brightness claims could not be reapplied" }
+}
+
 @MainActor
 final class FakePanelBrightness: PanelBrightness {
     struct Drag: Equatable {
@@ -250,10 +254,12 @@ final class FakePanelBrightness: PanelBrightness {
     var onFailure: (@MainActor (DisplayID, Error) -> Void)?
     var readings: [DisplayID: BrightnessReading] = [:]
     var reapplyFailure: Error?
+    var claimReapplyFailure: Error?
     var log: EventLog?
     var afterProbe: (@MainActor () -> Void)?
     private(set) var drags: [Drag] = []
     private(set) var reapplyCount = 0
+    private(set) var reapplyClaimedCount = 0
     private(set) var probeCalls: [[DisplayID]] = []
     private(set) var activeProbes = 0
     private(set) var peakActiveProbes = 0
@@ -283,6 +289,12 @@ final class FakePanelBrightness: PanelBrightness {
         reapplyCount += 1
         log?.record("reapply")
         if let reapplyFailure { throw reapplyFailure }
+    }
+
+    func reapplyClaimedBrightness() throws {
+        reapplyClaimedCount += 1
+        log?.record("reapplyClaimed")
+        if let claimReapplyFailure { throw claimReapplyFailure }
     }
 
     func probe(_ ids: [DisplayID]) async {

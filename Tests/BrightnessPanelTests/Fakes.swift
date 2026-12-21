@@ -78,6 +78,17 @@ final class FakeDimmingMemory: DimmingMemory {
 }
 
 @MainActor
+final class FakeBrightnessClaims: BrightnessClaims {
+    private var claims: [DisplayID: BrightnessClaim] = [:]
+
+    func claim(for id: DisplayID) -> BrightnessClaim? { claims[id] }
+
+    func remember(_ claim: BrightnessClaim, for id: DisplayID) { claims[id] = claim }
+
+    func claimedDisplayIDs() -> [DisplayID] { claims.keys.sorted { $0.rawValue < $1.rawValue } }
+}
+
+@MainActor
 final class FakeDimmedDisplays: DimmedDisplays {
     var ids: [DisplayID]
 
@@ -184,6 +195,7 @@ struct Setup {
     let hardware: FakeHardware
     let dimmer = FakeDimmer()
     let memory: FakeDimmingMemory
+    let claims = FakeBrightnessClaims()
     let displays: FakeDimmedDisplays
     let prober = FakeProber()
     let scheduler = FakeBrightnessScheduler()
@@ -210,6 +222,7 @@ struct Setup {
             dimmer: dimmer,
             memory: memory,
             reapply: ReapplyDimming(displays: displays, hardware: hardware, dimmer: dimmer, memory: memory),
+            reapplyClaimedBrightness: ReapplyClaimedBrightness(hardware: hardware, claims: claims),
             prober: prober,
             scheduler: scheduler,
             now: { scheduler.now })
