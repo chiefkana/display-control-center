@@ -15,7 +15,7 @@ public struct KeyPress: Sendable, Hashable {
 
 public enum KeyStep {
     public static func size(isFineStep: Bool) -> Double {
-        isFineStep ? 1.0 / 64.0 : 1.0 / 16.0
+        isFineStep ? 1.0 / 128.0 : 1.0 / 32.0
     }
 }
 

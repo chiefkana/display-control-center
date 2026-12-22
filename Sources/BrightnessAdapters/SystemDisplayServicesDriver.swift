@@ -16,7 +16,7 @@ private struct DisplayServicesSymbols: Sendable {
     static func load(lookup: (String) -> UnsafeMutableRawPointer?) -> DisplayServicesSymbols? {
         guard let canChange = lookup("DisplayServicesCanChangeBrightness"),
               let get = lookup("DisplayServicesGetBrightness"),
-              let set = lookup("DisplayServicesSetBrightnessSmooth") ?? lookup("DisplayServicesSetBrightness")
+              let set = lookup("DisplayServicesSetBrightness")
         else { return nil }
         return DisplayServicesSymbols(
             canChangeBrightness: unsafeBitCast(canChange, to: CanChangeBrightness.self),

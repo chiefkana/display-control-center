@@ -69,7 +69,7 @@ private func makeLookup(
         callLog.withLock { $0 = CallLog() }
     }
 
-    @Test func prefersDisplayServicesSetBrightnessSmoothWhenBothSetSymbolsAreAvailable() {
+    @Test func usesDisplayServicesSetBrightnessEvenWhenSmoothSymbolIsAvailable() {
         let driver = SystemDisplayServicesDriver(lookup: makeLookup(smooth: true, instant: true))
 
         #expect(driver.isAvailable)
@@ -77,11 +77,11 @@ private func makeLookup(
         let log = callLog.withLock { $0 }
 
         #expect(status == 0)
-        #expect(log.smooth == [BrightnessCall(display: 1, value: 0.65)])
-        #expect(log.instant.isEmpty)
+        #expect(log.instant == [BrightnessCall(display: 1, value: 0.65)])
+        #expect(log.smooth.isEmpty)
     }
 
-    @Test func fallsBackToDisplayServicesSetBrightnessWhenSmoothSymbolIsMissing() {
+    @Test func usesDisplayServicesSetBrightnessWhenSmoothSymbolIsMissing() {
         let driver = SystemDisplayServicesDriver(lookup: makeLookup(smooth: false, instant: true))
 
         #expect(driver.isAvailable)
@@ -93,10 +93,16 @@ private func makeLookup(
         #expect(log.smooth.isEmpty)
     }
 
-    @Test func isUnavailableWhenBothSetSymbolsAreMissing() {
-        let driver = SystemDisplayServicesDriver(lookup: makeLookup(smooth: false, instant: false))
+    @Test func isUnavailableWhenDisplayServicesSetBrightnessIsMissingEvenIfSmoothIsPresent() {
+        let driver = SystemDisplayServicesDriver(lookup: makeLookup(smooth: true, instant: false))
 
         #expect(!driver.isAvailable)
+        let status = driver.setBrightness(0.5, for: main)
+        let log = callLog.withLock { $0 }
+
+        #expect(status == -1)
+        #expect(log.smooth.isEmpty)
+        #expect(log.instant.isEmpty)
     }
 
     @Test func isUnavailableWhenCanChangeBrightnessSymbolIsMissing() {

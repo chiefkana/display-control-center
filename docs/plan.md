@@ -168,7 +168,7 @@ A REQ split across tasks is met only when every listed part is done.
 | 7.1 | Accessibility live refresh: observe `NSWindow.didBecomeKeyNotification` (reliable on `MenuBarExtra` popover reopen) and `DistributedNotificationCenter` `com.apple.accessibility.api` (instant update when toggled in System Settings, no polling); composition guards and check 4.4 update | 26, 30 | app | done |
 | 7.2 | Smooth panel slider: throttle only DDC-controlled displays (50 ms, REQ-21) while Main display and Software dimming drags send immediately, and prefer `DisplayServicesSetBrightnessSmooth` (falling back to `DisplayServicesSetBrightness`) on the Main display; tests and composition guard | 20, 21, 22, 26 | adapter+app | done |
 | 7.3 | Branding, display name and hygiene: wire `docs/brand/icon-*.png` into `App/ScreenControl/Assets.xcassets/AppIcon.appiconset`, set `CFBundleDisplayName` to `Screen Control` and `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml` (keeping `display.2` in the menu bar), add `.DS_Store` to `.gitignore`, and pin the `UserDefaultsBrightnessClaims` `displays:` resolver in `BrightnessReleaseCompositionGuardTests` | 30, 40 | infra+app | done |
-| 7.4 | Fix Main display brightness (`DisplayServicesSetBrightness`, removing `DisplayServicesSetBrightnessSmooth` which takes a relative delta) and halve key steps (`1/32`, Option+Shift `1/128`, REQ-31); update tests and check 4.4 | 20, 31 | domain+adapter | todo |
+| 7.4 | Fix Main display brightness (`DisplayServicesSetBrightness`, removing `DisplayServicesSetBrightnessSmooth` which takes a relative delta) and halve key steps (`1/32`, Option+Shift `1/128`, REQ-31); update tests and check 4.4 | 20, 31 | domain+adapter | done |
 
 ### Split requirements
 

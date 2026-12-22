@@ -41,34 +41,34 @@ private let fineUp = KeyPress(key: .up, isFineStep: true)
 private let fineDown = KeyPress(key: .down, isFineStep: true)
 
 @MainActor
-@Test func normalUpPressRaisesHardwareBrightnessByOneSixteenth() {
+@Test func normalUpPressRaisesHardwareBrightnessByOneThirtySecond() {
     let setup = Setup(levels: [mainDisplay: BrightnessLevel(0.5)])
     setup.cursor.display = mainDisplay
 
     _ = setup.handle(up)
 
-    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.5625)])
+    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.53125)])
 }
 
 @MainActor
-@Test func normalDownPressLowersHardwareBrightnessByOneSixteenth() {
+@Test func normalDownPressLowersHardwareBrightnessByOneThirtySecond() {
     let setup = Setup(levels: [mainDisplay: BrightnessLevel(0.5)])
     setup.cursor.display = mainDisplay
 
     _ = setup.handle(down)
 
-    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.4375)])
+    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.46875)])
 }
 
 @MainActor
-@Test func optionShiftPressStepsByOneSixtyFourth() {
+@Test func optionShiftPressStepsByOneOneHundredTwentyEighth() {
     let setup = Setup(levels: [mainDisplay: BrightnessLevel(0.5)])
     setup.cursor.display = mainDisplay
 
     _ = setup.handle(fineUp)
     _ = setup.handle(fineDown)
 
-    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.515625), BrightnessLevel(0.5)])
+    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.5078125), BrightnessLevel(0.5)])
 }
 
 @MainActor
@@ -103,8 +103,8 @@ private let fineDown = KeyPress(key: .down, isFineStep: true)
 
     _ = setup.handle(up)
 
-    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.5625)])
-    #expect(setup.indicator.shown == [Shown(level: BrightnessLevel(0.5625), id: mainDisplay, mode: .hardware)])
+    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.53125)])
+    #expect(setup.indicator.shown == [Shown(level: BrightnessLevel(0.53125), id: mainDisplay, mode: .hardware)])
 }
 
 @MainActor
@@ -171,7 +171,7 @@ private let fineDown = KeyPress(key: .down, isFineStep: true)
     _ = setup.handle(up)
 
     #expect(setup.indicator.shown.count == 1)
-    #expect(setup.indicator.shown.first?.level == BrightnessLevel(0.5625))
+    #expect(setup.indicator.shown.first?.level == BrightnessLevel(0.53125))
     #expect(setup.indicator.shown.first?.id == mainDisplay)
     #expect(setup.indicator.shown.first?.mode == .hardware)
 }
@@ -230,5 +230,5 @@ private let fineDown = KeyPress(key: .down, isFineStep: true)
     _ = setup.handle(up)
     _ = setup.handle(up)
 
-    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.5625), BrightnessLevel(0.625)])
+    #expect(setup.hardware.commands.map(\.level) == [BrightnessLevel(0.53125), BrightnessLevel(0.5625)])
 }
