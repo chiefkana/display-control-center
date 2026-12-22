@@ -148,7 +148,7 @@ A REQ split across tasks is met only when every listed part is done.
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
 | 6.1 | Panel: the permission line names the stale grant, so an already-enabled Screen Control is not a dead end (switch it off and on again, or reset it); tests and check 4.4 | 30 | app | done |
-| 6.2 | Signing: a stable self-signed identity so macOS stops identifying the app by its binary hash and the Accessibility grant survives a rebuild; ADR 0003, project.yml for the app and the helper, manual check | 30 | infra | todo |
+| 6.2 | Signing: a stable self-signed identity so macOS stops identifying the app by its binary hash and the Accessibility grant survives a rebuild; ADR 0003, project.yml for the app and the helper, manual check | 30 | infra | done |
 
 ### Split requirements
 
@@ -159,7 +159,6 @@ A REQ split across tasks is met only when every listed part is done.
 - **Decisions**
   - 6.1 changes the wording only: the prompt is still asked once, and the state is still refreshed on panel open and app activation. Check 4.4 gains the same explanation in its Known limits and a step that records how an existing grant behaves across a rebuild.
   - 6.2 is setup, not behaviour: once the identity is pinned, building needs the certificate (manual signing with a missing identity fails instead of falling back to ad-hoc), so the certificate is a one-time prerequisite. No test can assert a TCC grant, so the manual check is the verification, and it records which identity the build used.
-  - 6.2 waits on the one-time certificate (check 6.2 step 1, run by the user). Until it exists, `project.yml` stays unpinned and every build is ad-hoc, so a source change still invalidates the grant and the workaround in check 4.4's Known limits applies. Nothing else in the plan depends on it, and no other task is blocked.
 
 ## Milestone 7 – Live Trust Refresh, Smooth Slider & Branding
 
