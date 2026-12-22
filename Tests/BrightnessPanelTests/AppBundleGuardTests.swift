@@ -1,4 +1,6 @@
+import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 
 private let repoRoot = URL(fileURLWithPath: #filePath)
@@ -70,6 +72,96 @@ private func call(_ name: String, in source: String) -> String? {
     return nil
 }
 
+private struct PixelBounds {
+    let minX: Int
+    let maxX: Int
+    let minY: Int
+    let maxY: Int
+}
+
+private struct RGBAPixel {
+    let red: UInt8
+    let green: UInt8
+    let blue: UInt8
+    let alpha: UInt8
+}
+
+private struct RGBAImage {
+    let width: Int
+    let height: Int
+    let pixels: [UInt8]
+
+    func pixel(atX x: Int, y: Int) -> RGBAPixel {
+        let offset = (y * width + x) * 4
+        return RGBAPixel(
+            red: pixels[offset],
+            green: pixels[offset + 1],
+            blue: pixels[offset + 2],
+            alpha: pixels[offset + 3])
+    }
+
+    func alpha(atX x: Int, y: Int) -> UInt8 {
+        pixel(atX: x, y: y).alpha
+    }
+
+    var opaqueFraction: Double {
+        let total = width * height
+        guard total > 0 else { return 0 }
+        var opaque = 0
+        for index in stride(from: 3, to: pixels.count, by: 4) where pixels[index] > 0 {
+            opaque += 1
+        }
+        return Double(opaque) / Double(total)
+    }
+
+    var opaqueBounds: PixelBounds? {
+        var minX = width
+        var maxX = -1
+        var minY = height
+        var maxY = -1
+        for pixelIndex in 0..<(width * height) where pixels[pixelIndex * 4 + 3] > 0 {
+            let x = pixelIndex % width
+            let y = pixelIndex / width
+            minX = min(minX, x)
+            maxX = max(maxX, x)
+            minY = min(minY, y)
+            maxY = max(maxY, y)
+        }
+        guard maxX >= 0 else { return nil }
+        return PixelBounds(minX: minX, maxX: maxX, minY: minY, maxY: maxY)
+    }
+}
+
+private func loadRGBAImage(at url: URL) throws -> RGBAImage {
+    let source = try #require(
+        CGImageSourceCreateWithURL(url as CFURL, nil),
+        "could not open image source at \(url.path)")
+    let image = try #require(
+        CGImageSourceCreateImageAtIndex(source, 0, nil),
+        "could not decode CGImage at \(url.path)")
+    let width = image.width
+    let height = image.height
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+    let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+        guard let base = buffer.baseAddress,
+              let context = CGContext(
+                  data: base,
+                  width: width,
+                  height: height,
+                  bitsPerComponent: 8,
+                  bytesPerRow: width * 4,
+                  space: colorSpace,
+                  bitmapInfo: bitmapInfo)
+        else { return false }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return true
+    }
+    try #require(drawn, "could not render RGBA8 bitmap for \(url.path)")
+    return RGBAImage(width: width, height: height, pixels: pixels)
+}
+
 @Test func projectSetsDisplayNameAndAppIcon() throws {
     let project = try readFile("project.yml")
     let targets = try #require(yamlBlock(named: "targets", indent: 0, in: project))
@@ -134,4 +226,54 @@ private func call(_ name: String, in source: String) -> String? {
         .map { $0.trimmingCharacters(in: .whitespaces) }
 
     #expect(lines.contains(".DS_Store"))
+}
+
+private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+
+@Test func appIconFillsTheMacOSSquircleGrid() throws {
+    let iconURL = repoRoot.appendingPathComponent(appIcon1024Path)
+    let image = try loadRGBAImage(at: iconURL)
+
+    try #require(image.width == 1024)
+    try #require(image.height == 1024)
+
+    let transparentPoints = [
+        (10, 10), (1014, 10), (10, 1014), (1014, 1014), (512, 50),
+        (110, 110), (914, 110), (110, 914), (914, 914),
+    ]
+    for (x, y) in transparentPoints {
+        #expect(image.alpha(atX: x, y: y) == 0, "expected transparent pixel at (\(x), \(y))")
+    }
+
+    let opaqueMidEdges = [(512, 108), (512, 916), (108, 512), (916, 512)]
+    for (x, y) in opaqueMidEdges {
+        #expect(image.alpha(atX: x, y: y) == 255, "expected opaque squircle edge at (\(x), \(y))")
+    }
+
+    let coverage = image.opaqueFraction
+    #expect(
+        coverage >= 0.58 && coverage <= 0.66,
+        "expected squircle coverage in 0.58...0.66, got \(coverage)")
+
+    let bounds = try #require(image.opaqueBounds, "expected non-transparent pixels in icon-1024.png")
+    #expect((98...102).contains(bounds.minX), "expected minX in 98...102, got \(bounds.minX)")
+    #expect((921...925).contains(bounds.maxX), "expected maxX in 921...925, got \(bounds.maxX)")
+    #expect((98...102).contains(bounds.minY), "expected minY in 98...102, got \(bounds.minY)")
+    #expect((921...925).contains(bounds.maxY), "expected maxY in 921...925, got \(bounds.maxY)")
+}
+
+@Test func appIconSunSpokesRenderBrightWhite() throws {
+    let iconURL = repoRoot.appendingPathComponent(appIcon1024Path)
+    let image = try loadRGBAImage(at: iconURL)
+
+    try #require(image.width == 1024)
+    try #require(image.height == 1024)
+
+    let spokeMidpoints = [(482, 475), (308, 475), (395, 388), (395, 562)]
+    for (x, y) in spokeMidpoints {
+        let pixel = image.pixel(atX: x, y: y)
+        #expect(
+            pixel.red >= 220 && pixel.green >= 235 && pixel.blue >= 225 && pixel.alpha == 255,
+            "expected bright #F2FFF6 sun spoke at (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
+    }
 }
