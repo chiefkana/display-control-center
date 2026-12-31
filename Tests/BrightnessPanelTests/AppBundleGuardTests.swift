@@ -172,6 +172,23 @@ private func loadRGBAImage(at url: URL) throws -> RGBAImage {
     #expect(yamlSetting("ASSETCATALOG_COMPILER_APPICON_NAME", in: settings) == "AppIcon")
 }
 
+@Test func projectNamesAppBundleDisplayControlCenter() throws {
+    let project = try readFile("project.yml")
+    let targets = try #require(yamlBlock(named: "targets", indent: 0, in: project))
+    let appTarget = try #require(yamlBlock(named: "ScreenControl", indent: 2, in: targets))
+    let appSettings = try #require(yamlBlock(named: "settings", indent: 4, in: appTarget))
+    let appBase = try #require(yamlBlock(named: "base", indent: 6, in: appSettings))
+
+    #expect(yamlSetting("PRODUCT_NAME", in: appBase) == "Display Control Center")
+    #expect(yamlSetting("PRODUCT_BUNDLE_IDENTIFIER", in: appBase) == "com.kaspi.ScreenControl")
+
+    let helperTarget = try #require(yamlBlock(named: "ScreenControlWatchdog", indent: 2, in: targets))
+    let helperSettings = try #require(yamlBlock(named: "settings", indent: 4, in: helperTarget))
+    let helperBase = try #require(yamlBlock(named: "base", indent: 6, in: helperSettings))
+
+    #expect(yamlSetting("PRODUCT_NAME", in: helperBase) == "ScreenControlWatchdog")
+}
+
 @Test func appUserFacingTitlesAndMessagesUseDisplayControlCenter() throws {
     let appSource = stripLineComments(try readFile("App/ScreenControl/ScreenControlApp.swift"))
     let menuBar = try #require(call("MenuBarExtra", in: appSource))

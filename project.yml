@@ -49,6 +49,7 @@ targets:
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         MACOSX_DEPLOYMENT_TARGET: "14.0"
+        PRODUCT_NAME: "Display Control Center"
         PRODUCT_BUNDLE_IDENTIFIER: com.kaspi.ScreenControl
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "ScreenControl Local Signing"
