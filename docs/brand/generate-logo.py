@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
 """Draws the Display Control Center logo assets from one geometry definition."""
 
+import math
 import pathlib
 
 OUT = pathlib.Path(__file__).parent
 CHARCOAL = "#22201C"
-TILE_FILL = "#262420"
-TILE_BORDER = "#3D3932"
 BEIGE = "#E9DFC6"
 BEIGE_SHADE = "#CFC3A6"
+CASING = "#EAE0C8"
+CASING_HIGHLIGHT = "#F5EEDB"
+CASING_CHIN = "#DDD0B4"
+CASING_SEAM = "#C5B799"
+CASING_BEVEL = "#CFC2A5"
+CASING_VENT = "#C2B496"
+CASING_LED_RING = "#BFB193"
+CASING_EJECT = "#B8AA8C"
+BEZEL_OUTER = "#2A2622"
+BEZEL_INNER = "#1B1816"
+FLOPPY_SLOT = "#3D372F"
+FLOPPY_RECESS = "#2D2822"
 GLASS = "#140A1E"
 SCANLINE = "#08030C"
 NEON_GLOW = "#6B21A8"
@@ -18,7 +29,8 @@ AMBER = "#FFB000"
 
 TILE = (100, 100, 824, 824)
 TILE_RADIUS = 185.4
-ICON_MARK_SCALE = 0.74
+ICON_SCREEN = (192, 226, 640, 444)
+ICON_SCREEN_RADIUS = 54
 BEZEL = (112, 162, 800, 620)
 SCREEN = (196, 250, 632, 424)
 WORDMARK_TEXT = "DISPLAY CONTROL CENTER"
@@ -259,26 +271,137 @@ def wordmark(text, pixel, x, y, fill):
     return f'<g>{"".join(body)}</g>', columns * pixel
 
 
-def squircle_tile():
-    x, y, width, height = TILE
-    inset = 8
-    ring = 4
-    inner = inset + ring
-    return f"""<g>
-    {rect(x, y, width, height, radius=TILE_RADIUS, fill=TILE_FILL)}
-    {rect(x + inset, y + inset, width - inset * 2, height - inset * 2,
-          radius=TILE_RADIUS - inset, fill=TILE_BORDER)}
-    {rect(x + inner, y + inner, width - inner * 2, height - inner * 2,
-          radius=TILE_RADIUS - inner, fill=TILE_FILL)}
+def clip_rect(clip_id, bounds, radius):
+    x, y, width, height = bounds
+    return (
+        f'<clipPath id="{clip_id}"><rect x="{fmt(x)}" y="{fmt(y)}" '
+        f'width="{fmt(width)}" height="{fmt(height)}" rx="{fmt(radius)}"/></clipPath>'
+    )
+
+
+def arc_cubic(cx, cy, r, start_angle, end_angle):
+    alpha = (4.0 / 3.0) * math.tan((end_angle - start_angle) / 4.0)
+    x0, y0 = cx + r * math.cos(start_angle), cy + r * math.sin(start_angle)
+    x3, y3 = cx + r * math.cos(end_angle), cy + r * math.sin(end_angle)
+    x1, y1 = x0 - alpha * r * math.sin(start_angle), y0 + alpha * r * math.cos(start_angle)
+    x2, y2 = x3 + alpha * r * math.sin(end_angle), y3 - alpha * r * math.cos(end_angle)
+    return f"C {fmt(x1)} {fmt(y1)} {fmt(x2)} {fmt(y2)} {fmt(x3)} {fmt(y3)}"
+
+
+def rounded_x_span(bounds, radius, py):
+    x, y, width, height = bounds
+    if py < y + radius:
+        dy = (y + radius) - py
+        dx = math.sqrt(max(0.0, radius * radius - dy * dy))
+        return x + radius - dx, x + width - radius + dx
+    if py > y + height - radius:
+        dy = py - (y + height - radius)
+        dx = math.sqrt(max(0.0, radius * radius - dy * dy))
+        return x + radius - dx, x + width - radius + dx
+    return x, x + width
+
+
+def rounded_band_path(bounds, radius, top, bottom):
+    x, y, width, height = bounds
+    left, right = x, x + width
+    cy_top, cy_bot = y + radius, y + height - radius
+    cx_left, cx_right = left + radius, right - radius
+
+    tl, tr = rounded_x_span(bounds, radius, top)
+    bl, _ = rounded_x_span(bounds, radius, bottom)
+    parts = [f"M {fmt(tl)} {fmt(top)}", f"L {fmt(tr)} {fmt(top)}"]
+
+    cur_y = top
+    if cur_y < cy_top and bottom > cur_y:
+        seg_end = min(bottom, cy_top)
+        a = math.atan2(cur_y - cy_top, rounded_x_span(bounds, radius, cur_y)[1] - cx_right)
+        b = math.atan2(seg_end - cy_top, rounded_x_span(bounds, radius, seg_end)[1] - cx_right)
+        parts.append(arc_cubic(cx_right, cy_top, radius, a, b))
+        cur_y = seg_end
+    if cur_y < cy_bot and bottom > cur_y:
+        seg_end = min(bottom, cy_bot)
+        parts.append(f"L {fmt(right)} {fmt(seg_end)}")
+        cur_y = seg_end
+    if bottom > cur_y:
+        a = math.atan2(cur_y - cy_bot, rounded_x_span(bounds, radius, cur_y)[1] - cx_right)
+        b = math.atan2(bottom - cy_bot, rounded_x_span(bounds, radius, bottom)[1] - cx_right)
+        parts.append(arc_cubic(cx_right, cy_bot, radius, a, b))
+
+    parts.append(f"L {fmt(bl)} {fmt(bottom)}")
+
+    cur_y = bottom
+    if cur_y > cy_bot and top < cur_y:
+        seg_end = max(top, cy_bot)
+        a = math.atan2(cur_y - cy_bot, rounded_x_span(bounds, radius, cur_y)[0] - cx_left)
+        b = math.atan2(seg_end - cy_bot, rounded_x_span(bounds, radius, seg_end)[0] - cx_left)
+        parts.append(arc_cubic(cx_left, cy_bot, radius, a, b))
+        cur_y = seg_end
+    if cur_y > cy_top and top < cur_y:
+        seg_end = max(top, cy_top)
+        parts.append(f"L {fmt(left)} {fmt(seg_end)}")
+        cur_y = seg_end
+    if top < cur_y:
+        a = math.atan2(cur_y - cy_top, rounded_x_span(bounds, radius, cur_y)[0] - cx_left)
+        b = math.atan2(top - cy_top, rounded_x_span(bounds, radius, top)[0] - cx_left)
+        parts.append(arc_cubic(cx_left, cy_top, radius, a, b))
+
+    parts.append("Z")
+    return " ".join(parts)
+
+
+def icon_crt_screen():
+    sx, sy, sw, sh = ICON_SCREEN
+    lines = "".join(
+        path(
+            rounded_band_path(ICON_SCREEN, ICON_SCREEN_RADIUS, sy + offset, sy + offset + 4),
+            fill=SCANLINE,
+            opacity=0.24,
+        )
+        for offset in range(10, sh - 4, 12)
+    )
+    bloom_d = transform_path(DCC_COMMANDS, 1.0, 0.0, -8.0)
+    letters_d = transform_path(DCC_COMMANDS, 1.0, 0.0, -14.0)
+    return f"""<g clip-path="url(#icon-screen)">
+      {rect(sx, sy, sw, sh, radius=ICON_SCREEN_RADIUS, fill=GLASS)}
+      {rect(224, 254, 576, 388, radius=40, fill=NEON_GLOW, opacity=0.18)}
+      {lines}
+      {path(bloom_d, fill=NEON_BLOOM, opacity=0.45)}
+      {path(letters_d, fill=NEON_PURPLE)}
+    </g>"""
+
+
+def icon_casing():
+    tx, ty, tw, th = TILE
+    vents = "".join(
+        rect(vx, 148, 56, 14, radius=7, fill=CASING_VENT)
+        for vx in (342, 412, 482, 552, 622)
+    )
+    return f"""<g clip-path="url(#squircle)">
+    {rect(tx, ty, tw, th, radius=TILE_RADIUS, fill=CASING)}
+    {path(rounded_band_path(TILE, TILE_RADIUS, 100, 154), fill=CASING_HIGHLIGHT)}
+    {path(rounded_band_path(TILE, TILE_RADIUS, 738, 924), fill=CASING_CHIN)}
+    {path(rounded_band_path(TILE, TILE_RADIUS, 736, 740), fill=CASING_SEAM)}
+    {path(rounded_band_path(TILE, TILE_RADIUS, 898, 924), fill=CASING_BEVEL)}
+    {vents}
+    {rect(166, 200, 692, 496, radius=74, fill=BEZEL_OUTER)}
+    {rect(180, 214, 664, 468, radius=62, fill=BEZEL_INNER)}
+    {icon_crt_screen()}
+    {rect(218, 796, 250, 22, radius=11, fill=FLOPPY_SLOT)}
+    {rect(308, 790, 70, 34, radius=8, fill=FLOPPY_RECESS)}
+    {rect(488, 799, 28, 16, radius=6, fill=CASING_EJECT)}
+    {circle(768, 807, 22, fill=CASING_LED_RING)}
+    {circle(768, 807, 28, fill=AMBER, opacity=0.26)}
+    {circle(768, 807, 13, fill=AMBER)}
   </g>"""
 
 
 def icon_svg():
-    offset = 512 * (1 - ICON_MARK_SCALE)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>{screen_clip(ICON_MARK_SCALE, offset, offset)}</defs>
-  {squircle_tile()}
-  {monitor_mark(ICON_MARK_SCALE, offset, offset)}
+  <defs>
+    {clip_rect("squircle", TILE, TILE_RADIUS)}
+    {clip_rect("icon-screen", ICON_SCREEN, ICON_SCREEN_RADIUS)}
+  </defs>
+  {icon_casing()}
 </svg>
 """
 

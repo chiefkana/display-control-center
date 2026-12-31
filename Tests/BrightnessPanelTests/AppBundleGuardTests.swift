@@ -298,6 +298,27 @@ private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appicon
     #expect((921...925).contains(bounds.maxY), "expected maxY in 921...925, got \(bounds.maxY)")
 }
 
+@Test func appIconOuterSquircleIsWarmBeigeCasingWithNoDarkBorder() throws {
+    let iconURL = repoRoot.appendingPathComponent(appIcon1024Path)
+    let image = try loadRGBAImage(at: iconURL)
+
+    try #require(image.width == 1024)
+    try #require(image.height == 1024)
+
+    let outerCasingEdges: [(label: String, x: Int, y: Int)] = [
+        ("top edge", 512, 118),
+        ("bottom edge", 512, 906),
+        ("left edge", 118, 512),
+        ("right edge", 906, 512),
+    ]
+    for (label, x, y) in outerCasingEdges {
+        let pixel = image.pixel(atX: x, y: y)
+        #expect(
+            pixel.red >= 190 && pixel.green >= 175 && pixel.blue >= 145 && pixel.alpha == 255,
+            "expected warm beige casing at \(label) (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
+    }
+}
+
 @Test func appIconShowsNeonPurpleDCCLettersInsideTheCRT() throws {
     let iconURL = repoRoot.appendingPathComponent(appIcon1024Path)
     let image = try loadRGBAImage(at: iconURL)
@@ -306,12 +327,12 @@ private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appicon
     try #require(image.height == 1024)
 
     let letterStrokePoints: [(label: String, x: Int, y: Int)] = [
-        ("D left stem", 330, 475),
-        ("D right arc", 424, 475),
-        ("first C left arc", 485, 475),
-        ("first C top bar", 536, 415),
-        ("second C left arc", 617, 475),
-        ("second C top bar", 668, 415),
+        ("D left stem", 265, 448),
+        ("D right arc", 392, 448),
+        ("first C left arc", 475, 448),
+        ("first C top bar", 545, 366),
+        ("second C left arc", 654, 448),
+        ("second C top bar", 722, 366),
     ]
     for (label, x, y) in letterStrokePoints {
         let pixel = image.pixel(atX: x, y: y)
@@ -321,9 +342,9 @@ private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appicon
     }
 
     let hollowCounterCenters: [(label: String, x: Int, y: Int)] = [
-        ("inside D", 378, 475),
-        ("inside first C", 536, 475),
-        ("inside second C", 668, 475),
+        ("inside D", 332, 448),
+        ("inside first C", 545, 448),
+        ("inside second C", 722, 448),
     ]
     for (label, x, y) in hollowCounterCenters {
         let pixel = image.pixel(atX: x, y: y)
@@ -333,10 +354,10 @@ private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appicon
     }
 
     let crtGlassMargins: [(label: String, x: Int, y: Int)] = [
-        ("above left", 350, 355),
-        ("above right", 650, 355),
-        ("below left", 350, 595),
-        ("below right", 650, 595),
+        ("above left", 300, 275),
+        ("above right", 700, 275),
+        ("below left", 300, 620),
+        ("below right", 700, 620),
     ]
     for (label, x, y) in crtGlassMargins {
         let pixel = image.pixel(atX: x, y: y)
