@@ -178,3 +178,15 @@ A REQ split across tasks is met only when every listed part is done.
 - **REQ-20, REQ-31 (7.4):** empirical hardware probe proved `DisplayServicesSetBrightnessSmooth` takes a relative delta rather than an absolute level (setting 0.395 from 0.375 resulted in 0.770), so `SystemDisplayServicesDriver` must use `DisplayServicesSetBrightness` only (keeping 7.2's DDC-only slider throttling intact). Key steps are halved from `1/16` / `1/64` to `1/32` / `1/128` for finer key control; the `0.01` claim tolerance from Milestone 5 still compares against macOS's own native fine step (`1/64`) when the app is not running.
 - **REQ-40 (7.5):** macOS 26/27 Liquid Glass wraps non-squircle floating icons in a gray container and shrinks the artwork. Fitting the AppIcon into Apple's standard `824×824` squircle tile at `(100, 100)` (`rx=185.4`, ~61.9% opaque on `1024×1024`) matches native macOS apps and removes the gray container. The horizontal lockup (`screen-control-logo.svg`) keeps the unboxed CRT mark.
 
+## Milestone 8 – Display Control Center Branding & Neon Purple DCC Icon
+
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 8.1 | Rename user-facing app name to `Display Control Center`: `CFBundleDisplayName` in `project.yml`, `MenuBarExtra` title, `MainWindow` title, permission and login-items messages; update tests and checks | 30, 40, 41 | app | todo |
+| 8.2 | Retro CRT AppIcon with fullscreen neon-purple `DCC` in `Exo 2 Black 900 Italic`: bake exact `Exo2-BlackItalic.ttf` vector `<path>` outlines into `docs/brand/generate-logo.py`, render `DCC` fullscreen in neon purple (`#BF40FF`) on dark scanlined CRT glass inside the same retro computer and `824×824` macOS squircle tile, update lockup wordmark to `DISPLAY CONTROL CENTER`, regenerate `AppIcon.appiconset` PNGs, and add pixel tests for both the letters and their hollow counters | 40 | infra+app | todo |
+
+### Split requirements
+
+- **REQ-30, REQ-40, REQ-41 (8.1):** user-facing strings and `CFBundleDisplayName` read `Display Control Center`. Bundle identifier, executable name, and Swift package target names stay unchanged so the watchdog helper, signing identity, and defaults store stay compatible.
+- **REQ-40 (8.2):** exact `Exo 2 Black 900 Italic` glyph outlines (`D`, `C`, `C`) are converted to SVG `<path>` elements via CoreText so the icon renders identically everywhere with zero runtime font dependency. Keeps Apple's `824×824` centered squircle tile (`x=100, y=100, rx=185.4`, ~62% opaque) and zero stray margin pixels.
+
