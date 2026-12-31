@@ -20,7 +20,7 @@
 
 macOS has no way to turn off a laptop's built-in screen while the lid is open, or disable one monitor in a multi-display desk setup without pulling a cable. It also ignores keyboard brightness keys on most third-party external displays. Display Control Center puts both controls in one menu bar panel.
 
-Buy me a coffee so a clanker would do the job at my expense: <!-- link -->
+Buy me a coffee so a clanker would do the job at my expense: [Boosty](https://boosty.to/chiefkana/purchase/4235593?ssource=DIRECT&share=subscription_link)
 
 ## What it does
 
