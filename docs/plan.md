@@ -183,7 +183,7 @@ A REQ split across tasks is met only when every listed part is done.
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
 | 8.1 | Rename user-facing app name to `Display Control Center`: `CFBundleDisplayName` in `project.yml`, `MenuBarExtra` title, `MainWindow` title, permission and login-items messages; update tests and checks | 30, 40, 41 | app | done |
-| 8.2 | Retro CRT AppIcon with fullscreen neon-purple `DCC` in `Exo 2 Black 900 Italic`: bake exact `Exo2-BlackItalic.ttf` vector `<path>` outlines into `docs/brand/generate-logo.py`, render `DCC` fullscreen in neon purple (`#BF40FF`) on dark scanlined CRT glass inside the same retro computer and `824×824` macOS squircle tile, update lockup wordmark to `DISPLAY CONTROL CENTER`, regenerate `AppIcon.appiconset` PNGs, and add pixel tests for both the letters and their hollow counters | 40 | infra+app | todo |
+| 8.2 | Retro CRT AppIcon with fullscreen neon-purple `DCC` in `Exo 2 Black 900 Italic`: bake exact `Exo2-BlackItalic.ttf` vector `<path>` outlines into `docs/brand/generate-logo.py`, render `DCC` fullscreen in neon purple (`#BF40FF`) on dark scanlined CRT glass inside the same retro computer and `824×824` macOS squircle tile, update lockup wordmark to `DISPLAY CONTROL CENTER`, regenerate `AppIcon.appiconset` PNGs, and add pixel tests for both the letters and their hollow counters | 40 | infra+app | done |
 
 ### Split requirements
 

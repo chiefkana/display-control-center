@@ -281,18 +281,50 @@ private let appIcon1024Path = "App/ScreenControl/Assets.xcassets/AppIcon.appicon
     #expect((921...925).contains(bounds.maxY), "expected maxY in 921...925, got \(bounds.maxY)")
 }
 
-@Test func appIconSunSpokesRenderBrightWhite() throws {
+@Test func appIconShowsNeonPurpleDCCLettersInsideTheCRT() throws {
     let iconURL = repoRoot.appendingPathComponent(appIcon1024Path)
     let image = try loadRGBAImage(at: iconURL)
 
     try #require(image.width == 1024)
     try #require(image.height == 1024)
 
-    let spokeMidpoints = [(482, 475), (308, 475), (395, 388), (395, 562)]
-    for (x, y) in spokeMidpoints {
+    let letterStrokePoints: [(label: String, x: Int, y: Int)] = [
+        ("D left stem", 330, 475),
+        ("D right arc", 424, 475),
+        ("first C left arc", 485, 475),
+        ("first C top bar", 536, 415),
+        ("second C left arc", 617, 475),
+        ("second C top bar", 668, 415),
+    ]
+    for (label, x, y) in letterStrokePoints {
         let pixel = image.pixel(atX: x, y: y)
         #expect(
-            pixel.red >= 220 && pixel.green >= 235 && pixel.blue >= 225 && pixel.alpha == 255,
-            "expected bright #F2FFF6 sun spoke at (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
+            pixel.red >= 165 && pixel.green <= 105 && pixel.blue >= 220 && pixel.alpha == 255,
+            "expected neon purple \(label) at (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
+    }
+
+    let hollowCounterCenters: [(label: String, x: Int, y: Int)] = [
+        ("inside D", 378, 475),
+        ("inside first C", 536, 475),
+        ("inside second C", 668, 475),
+    ]
+    for (label, x, y) in hollowCounterCenters {
+        let pixel = image.pixel(atX: x, y: y)
+        #expect(
+            pixel.red <= 60 && pixel.green <= 40 && pixel.blue <= 80 && pixel.alpha == 255,
+            "expected dark CRT glass in hollow counter \(label) at (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
+    }
+
+    let crtGlassMargins: [(label: String, x: Int, y: Int)] = [
+        ("above left", 350, 355),
+        ("above right", 650, 355),
+        ("below left", 350, 595),
+        ("below right", 650, 595),
+    ]
+    for (label, x, y) in crtGlassMargins {
+        let pixel = image.pixel(atX: x, y: y)
+        #expect(
+            pixel.red <= 60 && pixel.green <= 40 && pixel.blue <= 80 && pixel.alpha == 255,
+            "expected dark CRT glass margin \(label) at (\(x), \(y)), got rgba(\(pixel.red), \(pixel.green), \(pixel.blue), \(pixel.alpha))")
     }
 }
