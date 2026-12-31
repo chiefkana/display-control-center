@@ -53,7 +53,8 @@ final class AppComposition {
             launchAtLogin: SMAppServiceLaunchAtLogin(),
             watchdogRegistration: SMAppServiceWatchdogRegistration(),
             brightness: brightness.adapter,
-            brightnessKeys: keys)
+            brightnessKeys: keys,
+            spotlightRecovery: SpotlightRecoveryGlue(controller: SpotlightRecoveryController()))
         restoreDimming = brightness.restoreDimming
         releaseHardwareBrightness = brightness.releaseHardwareBrightness
         self.model = model

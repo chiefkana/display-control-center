@@ -97,6 +97,7 @@ final class FakePowerSwitch: DisplayPowerSwitch {
     }
 
     func disable(_ id: DisplayID) throws {
+        log?.record("disable")
         if failsDisable { throw SwitchFailure() }
         disabledIDs.append(id)
     }
@@ -192,6 +193,19 @@ final class FakeBrightnessKeyService: BrightnessKeyService {
 }
 
 @MainActor
+final class FakeSpotlightRecovery: SpotlightRecovery {
+    private(set) var recoverCount = 0
+    private let log: EventLog
+
+    init(log: EventLog) { self.log = log }
+
+    func recoverIfOffScreen() {
+        recoverCount += 1
+        log.record("spotlight.recover")
+    }
+}
+
+@MainActor
 struct Setup {
     let catalog: FakeCatalog
     let memory: FakeMemory
@@ -202,12 +216,14 @@ struct Setup {
     let brightness = FakePanelBrightness()
     let watchdogRegistration: FakeWatchdogRegistration
     let brightnessKeys: FakeBrightnessKeyService
+    let spotlightRecovery: FakeSpotlightRecovery
     let model: DisplayPanelModel
 
     init(connected: [ConnectedDisplay] = [main], disabled: [DisplayID] = [], keysStatus: BrightnessKeyStatus = .running) {
         catalog = FakeCatalog(connected)
         watchdogRegistration = FakeWatchdogRegistration(log: log)
         brightnessKeys = FakeBrightnessKeyService(status: keysStatus, log: log)
+        spotlightRecovery = FakeSpotlightRecovery(log: log)
         powerSwitch.log = log
         memory = FakeMemory(disabled: disabled)
         let list = DisplayList(catalog: catalog, memory: memory)
@@ -222,7 +238,8 @@ struct Setup {
             launchAtLogin: launchAtLogin,
             watchdogRegistration: watchdogRegistration,
             brightness: brightness,
-            brightnessKeys: brightnessKeys)
+            brightnessKeys: brightnessKeys,
+            spotlightRecovery: spotlightRecovery)
     }
 
     func row(_ id: DisplayID) -> DisplayRow? { model.rows.first { $0.id == id } }

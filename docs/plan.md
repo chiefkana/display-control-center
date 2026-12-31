@@ -195,7 +195,7 @@ A REQ split across tasks is met only when every listed part is done.
 
 | # | Task | REQs | Kind | Status |
 |---|------|------|------|--------|
-| 9.1 | Spotlight off-screen recovery after disable: `SpotlightRecovery` port in `DisplayPowerApp` called by `DisplayPanelModel.toggle` only after a successful disable; `SpotlightRecoveryController` + injectable `SpotlightSystemDriver` in `DisplayPowerAdapters` (detects floating Spotlight windows owned by `com.apple.campo` / `com.apple.Spotlight` outside all active displays, clears `com.apple.Spotlight` sticky position keys via `CFPreferences`, sends `SIGTERM` to stranded host PIDs only); `SpotlightRecoveryGlue` + `AppComposition` wiring + unit tests & composition guards + manual check | 09, 26 | adapter+app | todo |
+| 9.1 | Spotlight off-screen recovery after disable: `SpotlightRecovery` port in `DisplayPowerApp` called by `DisplayPanelModel.toggle` only after a successful disable; `SpotlightRecoveryController` + injectable `SpotlightSystemDriver` in `DisplayPowerAdapters` (detects floating Spotlight windows owned by `com.apple.campo` / `com.apple.Spotlight` outside all active displays, clears `com.apple.Spotlight` sticky position keys via `CFPreferences`, sends `SIGTERM` to stranded host PIDs only); `SpotlightRecoveryGlue` + `AppComposition` wiring + unit tests & composition guards + manual check | 09, 26 | adapter+app | done |
 
 ### Split requirements
 

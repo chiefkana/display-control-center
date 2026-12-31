@@ -31,6 +31,7 @@ public final class DisplayPanelModel {
     }
 
     @ObservationIgnored private let brightnessKeys: BrightnessKeyService
+    @ObservationIgnored private let spotlightRecovery: SpotlightRecovery
     @ObservationIgnored private let launchAtLogin: LaunchAtLogin
     @ObservationIgnored private let watchdogRegistration: WatchdogRegistration
     @ObservationIgnored private let list: DisplayList
@@ -49,9 +50,11 @@ public final class DisplayPanelModel {
     public init(
         list: DisplayList, disable: DisableDisplay, enable: EnableDisplay, restoreAll: RestoreAllDisplays,
         handleChanged: HandleDisplaysChanged, scheduler: RetryScheduler, launchAtLogin: LaunchAtLogin,
-        watchdogRegistration: WatchdogRegistration, brightness: PanelBrightness, brightnessKeys: BrightnessKeyService
+        watchdogRegistration: WatchdogRegistration, brightness: PanelBrightness, brightnessKeys: BrightnessKeyService,
+        spotlightRecovery: SpotlightRecovery
     ) {
         self.brightnessKeys = brightnessKeys
+        self.spotlightRecovery = spotlightRecovery
         self.brightness = brightness
         self.watchdogRegistration = watchdogRegistration
         self.launchAtLogin = launchAtLogin
@@ -114,6 +117,7 @@ public final class DisplayPanelModel {
         let isEnabling = row.state != .enabled
         let failure = caughtError { try isEnabling ? enable(id) : disable(id) }
         show(error: failure)
+        if !isEnabling && failure == nil { spotlightRecovery.recoverIfOffScreen() }
         if isEnabling && failure == nil { reapplyDimming() }
         refresh()
         if isEnabling && failure == nil { requestProbe() }
