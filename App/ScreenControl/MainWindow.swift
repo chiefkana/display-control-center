@@ -9,7 +9,7 @@ final class MainWindow {
     init(model: DisplayPanelModel) {
         let panel = DisplayPanelView(model: model, openWindow: { [weak self] in self?.show() })
         window.contentViewController = NSHostingController(rootView: panel)
-        window.title = "Screen Control"
+        window.title = "Display Control Center"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
     }

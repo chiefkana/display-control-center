@@ -4,7 +4,7 @@ import ServiceManagement
 
 private struct LoginItemNotApproved: LocalizedError {
     var errorDescription: String? {
-        "Approve Screen Control in System Settings > General > Login Items"
+        "Approve Display Control Center in System Settings > General > Login Items"
     }
 }
 

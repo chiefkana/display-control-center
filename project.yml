@@ -54,7 +54,7 @@ targets:
         CODE_SIGN_IDENTITY: "ScreenControl Local Signing"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Screen Control"
+        INFOPLIST_KEY_CFBundleDisplayName: "Display Control Center"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   ScreenControlWatchdog:
     type: tool

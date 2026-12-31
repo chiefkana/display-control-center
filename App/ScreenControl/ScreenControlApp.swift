@@ -5,7 +5,7 @@ struct ScreenControlApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        MenuBarExtra("Screen Control", systemImage: "display.2") {
+        MenuBarExtra("Display Control Center", systemImage: "display.2") {
             DisplayPanelView(
                 model: AppComposition.shared.model,
                 openWindow: { AppComposition.shared.mainWindow.show() })

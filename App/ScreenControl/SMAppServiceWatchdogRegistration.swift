@@ -4,7 +4,7 @@ import ServiceManagement
 
 private struct WatchdogNotApproved: LocalizedError {
     var errorDescription: String? {
-        "Approve the Screen Control watchdog in System Settings > General > Login Items"
+        "Approve the Display Control Center watchdog in System Settings > General > Login Items"
     }
 }
 

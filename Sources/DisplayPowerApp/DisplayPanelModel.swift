@@ -21,7 +21,7 @@ public final class DisplayPanelModel {
     public var brightnessKeysMessage: String? {
         switch brightnessKeysStatus {
         case .needsPermission:
-            "Brightness keys need Accessibility permission. Allow Screen Control in System Settings > Privacy & Security > Accessibility."
+            "Brightness keys need Accessibility permission. Allow Display Control Center in System Settings > Privacy & Security > Accessibility."
                 + " If it is already listed, switch it off and on again."
         case .failed:
             "Brightness keys could not start."

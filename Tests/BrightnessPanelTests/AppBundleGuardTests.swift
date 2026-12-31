@@ -168,8 +168,27 @@ private func loadRGBAImage(at url: URL) throws -> RGBAImage {
     let target = try #require(yamlBlock(named: "ScreenControl", indent: 2, in: targets))
     let settings = try #require(yamlBlock(named: "settings", indent: 4, in: target))
 
-    #expect(yamlSetting("INFOPLIST_KEY_CFBundleDisplayName", in: settings) == "Screen Control")
+    #expect(yamlSetting("INFOPLIST_KEY_CFBundleDisplayName", in: settings) == "Display Control Center")
     #expect(yamlSetting("ASSETCATALOG_COMPILER_APPICON_NAME", in: settings) == "AppIcon")
+}
+
+@Test func appUserFacingTitlesAndMessagesUseDisplayControlCenter() throws {
+    let appSource = stripLineComments(try readFile("App/ScreenControl/ScreenControlApp.swift"))
+    let menuBar = try #require(call("MenuBarExtra", in: appSource))
+    #expect(menuBar == #"MenuBarExtra("Display Control Center", systemImage: "display.2")"#)
+
+    let mainWindow = stripLineComments(try readFile("App/ScreenControl/MainWindow.swift"))
+    #expect(mainWindow.contains(#"window.title = "Display Control Center""#))
+    #expect(!mainWindow.contains("Screen Control"))
+
+    let launchAtLogin = stripLineComments(try readFile("App/ScreenControl/SMAppServiceLaunchAtLogin.swift"))
+    #expect(launchAtLogin.contains("Display Control Center"))
+    #expect(!launchAtLogin.contains("Screen Control"))
+
+    let watchdogRegistration = stripLineComments(
+        try readFile("App/ScreenControl/SMAppServiceWatchdogRegistration.swift"))
+    #expect(watchdogRegistration.contains("Display Control Center"))
+    #expect(!watchdogRegistration.contains("Screen Control"))
 }
 
 @Test func appIconAssetCatalogExistsAndContainsAllReferencedFiles() throws {
