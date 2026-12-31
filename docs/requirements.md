@@ -44,6 +44,13 @@ Sleep and wake keep every display's enabled state.
 Unplugging a Disabled display forgets its Disabled state. When it is plugged back in, it is Enabled.
 *Accepts when:* Dell disabled, unplugged, plugged back in → Dell is Enabled and listed as Enabled.
 
+**REQ-09 Spotlight recentered after disable**
+Disabling a display never leaves macOS Spotlight stranded off-screen.
+*Accepts when:*
+- After a display is disabled, if a floating Spotlight window sits outside every remaining Enabled display, its sticky position keys (`userHasMovedWindow`, `lastWindowPosition`, `lastVisibleScreenRect` in `com.apple.Spotlight`) are cleared and the Spotlight host process is asked to restart so macOS recenters it on an active display.
+- If Spotlight's floating windows already intersect an active display, Spotlight and its preferences are left untouched.
+- A failure to inspect or restart Spotlight never fails or blocks disabling a display.
+
 ## Safety Net
 
 **REQ-10 Restore on quit**

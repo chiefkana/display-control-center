@@ -191,3 +191,13 @@ A REQ split across tasks is met only when every listed part is done.
 - **REQ-30, REQ-40, REQ-41 (8.1, 8.3):** user-facing strings, `CFBundleDisplayName`, and `PRODUCT_NAME` (`Display Control Center.app`) read `Display Control Center`. Bundle identifier (`com.kaspi.ScreenControl`), helper binary (`ScreenControlWatchdog`), and Swift package target names stay unchanged so the watchdog helper, signing identity, and defaults store stay compatible.
 - **REQ-40 (8.2):** exact `Exo 2 Black 900 Italic` glyph outlines (`D`, `C`, `C`) are converted to SVG `<path>` elements via CoreText so the icon renders identically everywhere with zero runtime font dependency. Keeps Apple's `824×824` centered squircle tile (`x=100, y=100, rx=185.4`, ~62% opaque) and zero stray margin pixels.
 
+## Milestone 9 – Spotlight Off-Screen Recovery
+
+| # | Task | REQs | Kind | Status |
+|---|------|------|------|--------|
+| 9.1 | Spotlight off-screen recovery after disable: `SpotlightRecovery` port in `DisplayPowerApp` called by `DisplayPanelModel.toggle` only after a successful disable; `SpotlightRecoveryController` + injectable `SpotlightSystemDriver` in `DisplayPowerAdapters` (detects floating Spotlight windows owned by `com.apple.campo` / `com.apple.Spotlight` outside all active displays, clears `com.apple.Spotlight` sticky position keys via `CFPreferences`, sends `SIGTERM` to stranded host PIDs only); `SpotlightRecoveryGlue` + `AppComposition` wiring + unit tests & composition guards + manual check | 09, 26 | adapter+app | todo |
+
+### Split requirements
+
+- **REQ-09, REQ-26 (9.1):** recovery runs synchronously once right after `disable(id)` succeeds (zero timers or polling). Only floating windows (`layer > 0`, `width >= 100`, `height >= 20`) owned by `com.apple.campo` (macOS 26/27 `Siri AI`) or `com.apple.Spotlight` (macOS 14–15) are checked against active display bounds. When active display bounds are empty or every floating Spotlight window intersects an active display, nothing is cleared or terminated. Best-effort: `recoverIfOffScreen()` is non-throwing and never alters display power outcome.
+
