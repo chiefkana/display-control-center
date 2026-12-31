@@ -184,9 +184,10 @@ A REQ split across tasks is met only when every listed part is done.
 |---|------|------|------|--------|
 | 8.1 | Rename user-facing app name to `Display Control Center`: `CFBundleDisplayName` in `project.yml`, `MenuBarExtra` title, `MainWindow` title, permission and login-items messages; update tests and checks | 30, 40, 41 | app | done |
 | 8.2 | Retro CRT AppIcon with fullscreen neon-purple `DCC` in `Exo 2 Black 900 Italic`: bake exact `Exo2-BlackItalic.ttf` vector `<path>` outlines into `docs/brand/generate-logo.py`, render `DCC` fullscreen in neon purple (`#BF40FF`) on dark scanlined CRT glass inside the same retro computer and `824×824` macOS squircle tile, update lockup wordmark to `DISPLAY CONTROL CENTER`, regenerate `AppIcon.appiconset` PNGs, and add pixel tests for both the letters and their hollow counters | 40 | infra+app | done |
+| 8.3 | Rename built app bundle to `Display Control Center.app`: set `PRODUCT_NAME: "Display Control Center"` under `ScreenControl.settings.base` in `project.yml`, pin it in `AppBundleGuardTests`, and update check bundle paths (`Display Control Center.app`) | 40 | infra+app | todo |
 
 ### Split requirements
 
-- **REQ-30, REQ-40, REQ-41 (8.1):** user-facing strings and `CFBundleDisplayName` read `Display Control Center`. Bundle identifier, executable name, and Swift package target names stay unchanged so the watchdog helper, signing identity, and defaults store stay compatible.
+- **REQ-30, REQ-40, REQ-41 (8.1, 8.3):** user-facing strings, `CFBundleDisplayName`, and `PRODUCT_NAME` (`Display Control Center.app`) read `Display Control Center`. Bundle identifier (`com.kaspi.ScreenControl`), helper binary (`ScreenControlWatchdog`), and Swift package target names stay unchanged so the watchdog helper, signing identity, and defaults store stay compatible.
 - **REQ-40 (8.2):** exact `Exo 2 Black 900 Italic` glyph outlines (`D`, `C`, `C`) are converted to SVG `<path>` elements via CoreText so the icon renders identically everywhere with zero runtime font dependency. Keeps Apple's `824×824` centered squircle tile (`x=100, y=100, rx=185.4`, ~62% opaque) and zero stray margin pixels.
 
